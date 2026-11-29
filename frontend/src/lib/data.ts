@@ -63,10 +63,10 @@ export const SEED_PEOPLE: Person[] = [
 ]
 
 export const SEED_CAMPAIGNS: Campaign[] = [
-  { name: 'iion', summary: 'Self-serve ad platform for gaming — immersiion. Agentic Workflows intern role.', role: 'AI Engineering Intern', status: 'sent', leads: 4, sent: 1, replies: 0, replyRate: 0, updatedAt: new Date(Date.now() - 1000 * 60 * 42).toISOString() },
+  { name: 'iion', summary: 'Self-serve gaming ad platform (immersiion). Agentic Workflows intern role.', role: 'AI Engineering Intern', status: 'sent', leads: 4, sent: 1, replies: 0, replyRate: 0, updatedAt: new Date(Date.now() - 1000 * 60 * 42).toISOString() },
   { name: 'Alchemyst AI', summary: 'Context layer for building context-aware agents. Full Stack AI Engineer Intern.', role: 'Full Stack AI Engineer Intern', status: 'active', leads: 3, sent: 0, replies: 0, replyRate: 0, updatedAt: new Date(Date.now() - 1000 * 60 * 95).toISOString() },
   { name: 'Discover Dollar', summary: 'Contract-compliance & rebate recovery with RAG agents. AI Engineer Intern.', role: 'AI Engineer Intern', status: 'sent', leads: 3, sent: 1, replies: 0, replyRate: 0, updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString() },
-  { name: 'Drivetrain', summary: 'FP&A platform — Gen AI for finance planning. Engineering Intern, Gen AI.', role: 'Engineering Intern — Gen AI', status: 'draft', leads: 2, sent: 0, replies: 0, replyRate: 0, updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString() },
+  { name: 'Drivetrain', summary: 'FP&A platform with generative AI for finance planning. Engineering Intern, Gen AI.', role: 'Engineering Intern, Gen AI', status: 'draft', leads: 2, sent: 0, replies: 0, replyRate: 0, updatedAt: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString() },
 ]
 
 export const SEED_DRAFTS: Draft[] = [
@@ -96,7 +96,7 @@ export const SEED_REPLIES: ReplyItem[] = [
 ]
 
 export const AGENT_STEPS = [
-  { key: 'research', label: 'Research company', detail: 'Web, careers page, LinkedIn — with cited sources' },
+  { key: 'research', label: 'Research company', detail: 'Cite company sites, careers pages or LinkedIn' },
   { key: 'people', label: 'Find verified people', detail: 'Apollo + LinkedIn, verified emails only' },
   { key: 'writer', label: 'Write personalised mails', detail: 'Hook from real research, proof from your projects' },
   { key: 'approval', label: 'Human approval', detail: 'Nothing sends without your YES' },

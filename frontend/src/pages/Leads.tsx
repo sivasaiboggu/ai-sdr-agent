@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Search } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
-import { Avatar, Badge, DemoDataNotice, EmptyState, LoadingState, PageHeader } from '../components/ui'
+import { Avatar, Badge, DemoDataNotice, EmptyState, LoadingState, PageHeader, RecordsUnavailable } from '../components/ui'
 import LeadDrawer from '../components/LeadDrawer'
 import { isPendingMail, sameCompany, SEED_DRAFTS, SEED_PEOPLE, useLiveData, type Person } from '../lib/data'
 import type { ToastTone } from '../App'
@@ -42,11 +42,11 @@ export default function Leads({ query, onToast }: { query: string; onToast: (msg
 
   return (
     <>
-      <PageHeader title="Leads" subtitle="Browse contacts and check which addresses are verified for outreach." />
-      {loading ? <LoadingState label="Loading leads…" /> : (
+      <PageHeader title="Leads" subtitle="Find contacts and check their email verification." />
+      {loading ? <LoadingState label="Loading leads…" /> : live && !data?.people ? <RecordsUnavailable>Lead records are unavailable.</RecordsUnavailable> : (
         <>
           {!live && <DemoDataNotice what="leads" />}
-          <div className="panel ruled">
+          <div className="panel">
             <div className="filter-bar" aria-label="Lead filters">
               {(Object.keys(filters) as Filter[]).map((value) => (
                 <button key={value} type="button" className="filter-button" onClick={() => setFilter('verification', value === 'all' ? '' : value)} aria-pressed={filter === value}>
@@ -65,9 +65,10 @@ export default function Leads({ query, onToast }: { query: string; onToast: (msg
               </select>
             </div>
             {list.length === 0 ? (
-              <EmptyState icon={Search} title="No matching leads" body="Clear the search or try a different company or verification filter." />
+              <EmptyState inline icon={Search} title={allPeople.length ? "No matching leads" : "No leads yet"}
+                body={allPeople.length ? "Clear the search or change a filter." : "Research a company in Agent chat to find contacts."} />
             ) : (
-              <table key={`${company}-${filter}-${sort}`} className="lead-table record-enter" role="table">
+              <table className="lead-table" role="table">
                 <caption className="sr-only">{list.length} matching leads</caption>
                 <thead role="rowgroup"><tr role="row">
                   {['Person', 'Company', 'Email', 'Score', 'Status'].map((label) => <th key={label} scope="col" role="columnheader">{label}</th>)}

@@ -30,7 +30,8 @@ export function fixture(path) {
     contentType: 'text/event-stream',
     body: frame('done', {
       reply: 'I found two verified contacts at Northstar Robotics and saved both drafts for review.',
-      company: { name: names[0] },
+      company: { name: names[0], summary: companies[0].summary },
+      people: people.filter((person) => person.company === names[0]),
       drafts: mails.slice(0, 2).map(({ id, email, recipient, company, subject, body }) =>
         ({ id, to: email, name: recipient, company, subject, body })),
     }),

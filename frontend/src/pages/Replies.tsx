@@ -1,6 +1,6 @@
 import { Inbox } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ActionLink, Badge, CardHeader, DemoDataNotice, EmptyState, LoadingState, PageHeader } from '../components/ui'
+import { ActionLink, Badge, CardHeader, DemoDataNotice, EmptyState, LoadingState, PageHeader, RecordsUnavailable } from '../components/ui'
 import { ReplyBreakdown } from '../components/charts'
 import { sameCompany, useLiveData } from '../lib/data'
 import { replyRecords, replyTypes, type ReplyType } from '../lib/replies'
@@ -18,8 +18,8 @@ export default function Replies() {
 
   return (
     <>
-      <PageHeader title="Replies" subtitle="See how each reply was classified and decide what to do next." />
-      {loading ? <LoadingState label="Loading replies…" /> : (
+      <PageHeader title="Replies" subtitle="Review classified replies and see how to follow up." />
+      {loading ? <LoadingState label="Loading replies…" /> : live && !data?.campaigns ? <RecordsUnavailable>Reply records are unavailable.</RecordsUnavailable> : (
         <>
           {!live && <DemoDataNotice what="replies" />}
           {company && <div className="mb-4 flex flex-wrap items-center gap-3"><strong>{company}</strong><Link className="text-link" to="/replies">All companies</Link></div>}
@@ -28,7 +28,7 @@ export default function Replies() {
               action={<ActionLink to="/drafts">Review drafts</ActionLink>} />
           ) : (
             <div className="split">
-              <section className="panel ruled">
+              <section className="panel">
                 <CardHeader title="Reply log" subtitle={`${replies.length} of ${all.length} ${all.length === 1 ? 'reply' : 'replies'}`}
                   action={<select className="input" aria-label="Filter replies" value={category}
                     onChange={(event) => {
@@ -44,18 +44,17 @@ export default function Replies() {
                 {replies.map((reply) => {
                   const category = replyTypes[reply.classification]
                   return (
-                    <article className="reply-entry ledger-row record-enter" key={reply.id}>
+                    <article className="reply-entry ledger-row" key={reply.id}>
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <p className="text-sm font-semibold">{reply.from}</p>
-                          <p className="text-xs text-muted">{reply.company}{reply.receivedAt && ` · ${timeAgo(reply.receivedAt)}`}</p>
+                          <p className="text-xs text-muted">{reply.company}{reply.receivedAt && <> <time dateTime={reply.receivedAt}>{timeAgo(reply.receivedAt)}</time></>}</p>
                         </div>
                         <Badge tone={reply.classification} dot>{category.label}</Badge>
                       </div>
                       <h3 className="mt-3 break-words text-lg font-semibold">{reply.subject}</h3>
                       {reply.snippet && <p className="mt-2 max-w-prose text-sm text-muted">{reply.snippet}</p>}
                       <div className="reply-next">
-                        <p className="eyebrow">Next step</p>
                         <p className="text-sm">{category.next}</p>
                       </div>
                     </article>

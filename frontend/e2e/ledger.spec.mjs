@@ -142,7 +142,7 @@ test('edits a saved draft and approves the current recipient versions', async ({
   await page.getByRole('button', { name: 'Save draft' }).click()
   await expect(page.getByRole('heading', { name: 'Reviewed copy' })).toBeVisible()
   await page.getByText('2 recipients at Northstar Robotics').click()
-  await expect(page.getByText('Nora Patel · nora@example.com')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Nora Patel' }).getByText('nora@example.com', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Approve company drafts' }).click()
   await expect(page.getByRole('heading', { name: 'No drafts waiting' })).toBeVisible()
   await expect(page.getByRole('status').getByText(/2 recorded as dry runs/)).toBeVisible()
@@ -184,6 +184,11 @@ test('lead verification and sorting respect company scope and survive reload', a
   await expect(page.getByRole('button', { name: 'Verified 4', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('combobox', { name: 'Sort leads' })).toHaveValue('name')
   await expect(page.getByRole('table').getByRole('row')).toHaveCount(5)
+  await page.getByRole('searchbox', { name: 'Search leads' }).fill('Sanjaya')
+  await expect(page).toHaveURL(/[?&]q=Sanjaya/)
+  await page.reload()
+  await expect(page.getByRole('searchbox', { name: 'Search leads' })).toHaveValue('Sanjaya')
+  await expect(page.getByRole('table').getByRole('row')).toHaveCount(2)
 })
 
 test('a research command opens Chat and runs the selected company once', async ({ page }) => {
@@ -202,4 +207,48 @@ test('a research command opens Chat and runs the selected company once', async (
   await page.keyboard.press('Enter')
   await expect(page.getByRole('log').getByText('Research saved.')).toBeVisible()
   expect(requests).toEqual(['Research iion and draft mails'])
+})
+
+test('reports partial outages and refreshes the affected records', async ({ page }) => {
+  let peopleAvailable = false
+  await page.route('**/api/**', (route) => {
+    const path = new URL(route.request().url()).pathname
+    if (path === '/api/campaigns') return route.fulfill({ json: { companies: [], mails: [] } })
+    if (path === '/api/people' && peopleAvailable) return route.fulfill({ json: { people: [] } })
+    return route.fulfill({ status: 503 })
+  })
+  await page.goto('/#/leads')
+  await expect(page.getByRole('alert')).toContainText('Lead records are unavailable.')
+  await expect(page.getByText('No leads yet')).toHaveCount(0)
+  peopleAvailable = true
+  await page.getByRole('button', { name: 'Reload records' }).click()
+  await expect(page.getByRole('heading', { name: 'No leads yet' })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
+test('labels loading before showing demo records and supports retry', async ({ page }) => {
+  let release
+  const untilReleased = new Promise((resolve) => { release = resolve })
+  let online = false
+  await page.route('**/api/**', async (route) => {
+    if (!online) {
+      await untilReleased
+      return route.fulfill({ status: 503 })
+    }
+    const path = new URL(route.request().url()).pathname
+    if (path === '/api/campaigns') return route.fulfill({ json: { companies: [], mails: [] } })
+    if (path === '/api/people') return route.fulfill({ json: { people: [] } })
+    return route.fulfill({ status: 503 })
+  })
+  try {
+    await page.goto('/#/')
+    await expect(page.getByRole('status').getByText('Loading your outreach records…')).toBeVisible()
+  } finally {
+    release()
+  }
+  await expect(page.getByRole('note')).toContainText('Demo data.')
+  online = true
+  await page.getByRole('button', { name: 'Retry connection' }).click()
+  await expect(page.getByRole('heading', { name: 'Research your first company' })).toBeVisible()
+  await expect(page.getByRole('note')).toHaveCount(0)
 })

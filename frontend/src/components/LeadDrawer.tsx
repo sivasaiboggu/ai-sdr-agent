@@ -6,10 +6,10 @@ import type { ToastTone } from '../App'
 
 export function roleTier(title: string): string {
   const t = (title || '').toLowerCase()
-  if (t.includes('founder') || t.includes('ceo')) return 'Founder / CEO — highest outreach priority'
+  if (t.includes('founder') || t.includes('ceo')) return 'Founder or CEO with the highest outreach priority'
   if (t.includes('cto') || t.includes('cpo') || t.includes('chief technology') || t.includes('chief product')) return 'C-level technical decision-maker'
   if (t.includes('coo') || t.includes('cfo') || t.includes('chief')) return 'C-level decision-maker'
-  if (t.includes('talent') || t.includes('people') || t.includes('hr') || t.includes('hiring') || t.includes('recruit')) return 'Hiring lead — owns the process'
+  if (t.includes('talent') || t.includes('people') || t.includes('hr') || t.includes('hiring') || t.includes('recruit')) return 'Hiring lead who manages the process'
   if (t.includes('vp') || t.includes('vice president') || t.includes('director') || t.includes('head of')) return 'Senior decision-maker'
   return 'Contact at the company'
 }
@@ -49,21 +49,20 @@ export default function LeadDrawer({ person, draft, peers, onClose, onSelect, on
           <header className="flex items-start gap-3 border-b border-rule p-5">
             <Avatar name={person.name} size="lg" />
             <div className="min-w-0 flex-1">
-              <p className="eyebrow">Lead record</p>
               <h2 className="section-title mt-1 break-words" id="lead-title">{person.name}</h2>
-              <p className="mt-1 text-sm text-muted">{person.title} · {person.company}</p>
+              <p className="mt-1 text-sm text-muted">{person.title}<span className="block">{person.company}</span></p>
             </div>
             <button type="button" className="icon-button" onClick={onClose} aria-label="Close lead details"><X size={18} /></button>
           </header>
           <div className="space-y-6 p-5">
-            <section className="ruled pt-4">
+            <section className="pt-4">
               <h3 className="section-title">Contact</h3>
               <Badge className="mt-2" tone={person.verified ? 'verified' : 'muted'} dot>{person.verified ? 'Verified email' : 'Unverified'}</Badge>
               {person.email ? (
                 <div className="mt-3 flex flex-wrap items-center gap-2 border-y border-rule py-3">
                   <Mail size={16} className="text-muted" />
                   <span className="flex-1 break-all font-mono text-xs">{person.email}</span>
-                  <Button onClick={() => copyEmail(person.email)}><Copy size={15} /> Copy</Button>
+                  <Button onClick={() => copyEmail(person.email)}><Copy size={15} /> Copy email</Button>
                 </div>
               ) : <p className="mt-2 text-sm text-muted">No verified email on file.</p>}
               {person.linkedin && (

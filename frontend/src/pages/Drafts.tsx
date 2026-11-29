@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Check, Clock, Mail, PenLine, Send } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ActionLink, Avatar, Badge, Button, CardHeader, DemoDataNotice, EmptyState, LoadingState, PageHeader } from '../components/ui'
+import { ActionLink, Avatar, Badge, Button, CardHeader, DemoDataNotice, EmptyState, LoadingState, PageHeader, RecordsUnavailable } from '../components/ui'
 import { approveCompany, invalidateLiveData, isPendingMail, sameCompany, saveDraft, SEED_DRAFTS, useLiveData, type Draft, type Health } from '../lib/data'
 import type { ToastTone } from '../App'
 
@@ -101,15 +101,14 @@ export default function Drafts({ onToast, health }: {
 
   return (
     <>
-      <PageHeader title="Draft mails" subtitle="Check the recipients and the exact text before sending."
+      <PageHeader title="Draft mails" subtitle="Review each recipient and message before approving the company’s drafts."
         actions={pending.length > 0 && <Badge tone="warning"><Clock size={15} /> Approval required</Badge>} />
       {loading ? <LoadingState label="Loading draft mails…" /> : (
         <>
           {!live && <DemoDataNotice what="draft mails" />}
           {company && <div className="mb-4 flex flex-wrap items-center gap-3 text-sm"><strong>{company}</strong><Link to="/drafts" className="text-link">Show all drafts</Link></div>}
           {live && !data?.campaigns ? (
-            <EmptyState icon={Mail} title="Draft records unavailable" body="The backend did not return the draft queue."
-              action={<Button onClick={invalidateLiveData}>Reload draft records</Button>} />
+            <RecordsUnavailable>The draft queue is unavailable.</RecordsUnavailable>
           ) : !selected ? (
             <EmptyState icon={Mail} title="No drafts waiting" body="Ask the agent to research a company and write drafts for its verified contacts."
               action={<ActionLink to="/chat" variant="brand">Research a company</ActionLink>} />
@@ -128,7 +127,7 @@ export default function Drafts({ onToast, health }: {
                   </button>
                 ))}
               </section>
-              <article className="panel letter-sheet record-enter" key={draftKey(selected)}>
+              <article className="panel letter-sheet" key={draftKey(selected)}>
                 <header className="letter-heading">
                   <div className="flex items-center gap-3">
                     <Avatar name={selected.name} />
@@ -144,15 +143,15 @@ export default function Drafts({ onToast, health }: {
                   <form className="space-y-4 p-5 sm:p-6" onSubmit={commitEdit}>
                     <div>
                       <label htmlFor="draft-subject" className="control-label">Subject</label>
-                      <input id="draft-subject" className="input" value={editing.subject} required maxLength={120}
+                      <input id="draft-subject" className="input" value={editing.subject} required maxLength={120} aria-describedby={editError ? "draft-error" : undefined}
                         onChange={(event) => setEdit({ ...editing, subject: event.target.value })} />
                     </div>
                     <div>
                       <label htmlFor="draft-body" className="control-label">Message</label>
-                      <textarea id="draft-body" className="input resize-y" rows={11} value={editing.body} required maxLength={10000}
+                      <textarea id="draft-body" className="input resize-y" rows={11} value={editing.body} required maxLength={10000} aria-describedby={editError ? "draft-error" : undefined}
                         onChange={(event) => setEdit({ ...editing, body: event.target.value })} />
                     </div>
-                    {editError && <p className="field-error" role="alert">{editError}</p>}
+                    {editError && <p className="field-error" id="draft-error" role="alert">{editError}</p>}
                     <div className="flex flex-wrap gap-2">
                       <Button type="submit" variant="brand" disabled={saving}><Check size={16} /> {saving ? 'Saving…' : 'Save draft'}</Button>
                       <Button disabled={saving} onClick={() => setEdit(null)}>Cancel</Button>
@@ -166,7 +165,7 @@ export default function Drafts({ onToast, health }: {
                       <details className="mb-4 text-sm">
                         <summary className="cursor-pointer font-semibold">{batch.length} {batch.length === 1 ? 'recipient' : 'recipients'} at {selected.company}</summary>
                         <ul className="mt-2">
-                          {batch.map((draft) => <li className="break-all text-muted" key={draftKey(draft)}>{draft.name} · {draft.to}</li>)}
+                          {batch.map((draft) => <li className="break-all text-muted" key={draftKey(draft)}>{draft.name} <span className="block">{draft.to}</span></li>)}
                         </ul>
                       </details>
                       <div className="flex flex-wrap gap-2">
