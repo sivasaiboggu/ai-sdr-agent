@@ -5,11 +5,19 @@ const colorNames = [
 ]
 
 export default {
-  darkMode: ['class'],
+  darkMode: ['selector', '[data-theme="dark"]'],
+  future: { respectDefaultRingColorOpacity: true },
+  blocklist: ['shadow'],
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
-      colors: Object.fromEntries(colorNames.map((name) => [name, `var(--${name})`])),
+      colors: {
+        ...Object.fromEntries(colorNames.map((name) => [name, `var(--${name})`])),
+        gray: { 400: 'var(--muted)' },
+      },
+      borderColor: { DEFAULT: 'var(--rule)' },
+      ringColor: { DEFAULT: 'var(--accent)' },
+      ringOffsetColor: { DEFAULT: 'var(--paper)' },
       fontFamily: { sans: 'var(--font-sans)', mono: 'var(--font-mono)' },
       fontSize: { display: 'var(--type-display)' },
       transitionDuration: { press: 'var(--motion-press)' },

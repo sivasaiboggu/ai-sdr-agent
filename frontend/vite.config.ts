@@ -51,6 +51,7 @@ const preloadInitialRoute: Plugin = {
 // With the default absolute base, a file:// render loaded nothing.
 export default defineConfig({
   base: './',
+  build: { cssMinify: false },
   plugins: [react(), preloadInitialRoute],
   server: {
     port: 5173,

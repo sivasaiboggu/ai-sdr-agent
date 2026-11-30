@@ -57,7 +57,7 @@ export default function LeadDrawer({ person, draft, peers, onClose, onSelect, on
           <div className="space-y-6 p-5">
             <section className="pt-4">
               <h3 className="section-title">Contact</h3>
-              <Badge className="mt-2" tone={person.verified ? 'verified' : 'muted'} dot>{person.verified ? 'Verified email' : 'Unverified'}</Badge>
+              <Badge className="mt-2" tone={person.verified ? 'verified' : 'muted'}>{person.verified ? 'Verified email' : 'Unverified'}</Badge>
               {person.email ? (
                 <div className="mt-3 flex flex-wrap items-center gap-2 border-y border-rule py-3">
                   <Mail size={16} className="text-muted" />

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Search } from 'lucide-react'
-import { useSearchParams } from 'react-router-dom'
+import { CircleCheck, Search } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Avatar, Badge, DemoDataNotice, EmptyState, LoadingState, PageHeader, RecordsUnavailable } from '../components/ui'
 import LeadDrawer from '../components/LeadDrawer'
 import { isPendingMail, sameCompany, SEED_DRAFTS, SEED_PEOPLE, useLiveData, type Person } from '../lib/data'
@@ -46,7 +46,7 @@ export default function Leads({ query, onToast }: { query: string; onToast: (msg
       {loading ? <LoadingState label="Loading leads…" /> : live && !data?.people ? <RecordsUnavailable>Lead records are unavailable.</RecordsUnavailable> : (
         <>
           {!live && <DemoDataNotice what="leads" />}
-          <div className="panel">
+          <div className="panel lead-register">
             <div className="filter-bar" aria-label="Lead filters">
               {(Object.keys(filters) as Filter[]).map((value) => (
                 <button key={value} type="button" className="filter-button" onClick={() => setFilter('verification', value === 'all' ? '' : value)} aria-pressed={filter === value}>
@@ -66,7 +66,8 @@ export default function Leads({ query, onToast }: { query: string; onToast: (msg
             </div>
             {list.length === 0 ? (
               <EmptyState inline icon={Search} title={allPeople.length ? "No matching leads" : "No leads yet"}
-                body={allPeople.length ? "Clear the search or change a filter." : "Research a company in Agent chat to find contacts."} />
+                body={allPeople.length ? "Clear the search or change a filter." : "Research a company to find contacts."}
+                action={!allPeople.length && <Link to="/chat" className="text-link">Start a campaign</Link>} />
             ) : (
               <table className="lead-table" role="table">
                 <caption className="sr-only">{list.length} matching leads</caption>
@@ -85,15 +86,16 @@ export default function Leads({ query, onToast }: { query: string; onToast: (msg
                           </div>
                         </div>
                       </td>
-                      <td role="cell" className="text-sm">{p.company}</td>
-                      <td role="cell" className="break-all font-mono text-xs text-muted">{p.email || 'No verified email'}</td>
+                      <td role="cell" className="text-sm"><span aria-hidden="true" className="lead-field-label md:hidden">Company</span>{p.company}</td>
+                      <td role="cell" className="break-all font-mono text-xs text-muted"><span aria-hidden="true" className="lead-field-label md:hidden">Email</span>{p.email || 'No verified email'}</td>
                       <td role="cell">
                         <div className="score-line">
+                          <span aria-hidden="true" className="lead-field-label md:hidden">Score</span>
                           <meter min={0} max={100} value={p.score} aria-label="Lead score" />
                           <span className="tabular text-sm font-semibold" aria-hidden="true">{p.score}</span>
                         </div>
                       </td>
-                      <td role="cell"><Badge tone={p.verified ? 'verified' : 'muted'} dot>{p.verified ? 'Verified' : 'Unverified'}</Badge></td>
+                      <td role="cell"><Badge tone={p.verified ? 'verified' : 'muted'}>{p.verified && <CircleCheck size={15} />}{p.verified ? 'Verified' : 'Unverified'}</Badge></td>
                     </tr>
                   ))}
                 </tbody>

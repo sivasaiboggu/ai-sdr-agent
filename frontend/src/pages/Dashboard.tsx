@@ -41,14 +41,37 @@ export default function Dashboard({ health }: { health: Health | null }) {
           {live && health && !health.gmail_configured && (
             <div className="mb-4"><Alert tone="warning"><span><strong>Gmail needs setup.</strong> Drafts stay available for review.</span></Alert></div>
           )}
-          <div className="split overview-top">
-            <section className="overview-action">
-              <h2>{draftCount ? `${draftCount} ${draftCount === 1 ? 'draft' : 'drafts'} to review` : companies.length ? 'Start a campaign' : 'Research your first company'}</h2>
-              <p>{draftCount ? 'Read the drafts and check the recipients before approving.' : 'Give the agent a company name to start a campaign.'}</p>
-              <ActionLink to={draftCount ? '/drafts' : '/chat'} variant="brand" className="mt-4">
-                {draftCount ? 'Review drafts' : 'Start research'}
-              </ActionLink>
+          <div className="overview-ledger">
+            <div className="overview-primary">
+              <section className="overview-action">
+                <h2>{draftCount ? `${draftCount} ${draftCount === 1 ? 'draft' : 'drafts'} to review` : companies.length ? 'Start a campaign' : 'Research your first company'}</h2>
+                <p>{draftCount ? 'Check the recipients and messages before approving.' : 'Give the agent a company name to start a campaign.'}</p>
+                <ActionLink to={draftCount ? '/drafts' : '/chat'} variant="brand" className="mt-4">
+                  {draftCount ? 'Review drafts' : 'Start a campaign'}
+                </ActionLink>
+              </section>
+              <dl className="summary-strip tabular" aria-label="Outreach totals">
+                {[
+                  ['Campaigns', companies.length],
+                  ['Verified leads', `${formatCount(verified)} / ${formatCount(people.length)}`],
+                  ['Mails sent', sent],
+                  ['Replies logged', replies.length],
+                ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{typeof value === 'number' ? formatCount(value) : value}</dd></div>)}
+              </dl>
+              <section className="panel activity-sheet">
+                <CardHeader title="Outreach activity" subtitle="Last seven days" />
+                {live ? <ActivityChart data={activity} /> : (
+                  <div className="activity-empty"><h3>No send history in demo mode</h3></div>
+                )}
+              </section>
+            </div>
+            <section className="panel overview-pipeline">
+              <CardHeader title="Outreach pipeline" />
+              <PipelineSteps steps={AGENT_STEPS} stateFor={(key) => steps[key] ?? 'queued'} />
             </section>
+          </div>
+
+          <div className="split overview-records">
             <section className="panel reply-sheet">
               <CardHeader title="Latest replies" action={<Link to="/replies" className="text-link">View replies</Link>} />
               {!replies.length && <p className="p-5 text-sm text-muted">No classified replies yet.</p>}
@@ -56,42 +79,17 @@ export default function Dashboard({ health }: { health: Health | null }) {
                 <article key={reply.id} className="ledger-row px-5 py-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <strong className="text-sm">{reply.from}</strong>
-                    <Badge tone={reply.classification} dot>{replyTypes[reply.classification].label}</Badge>
+                    <Badge tone={reply.classification}>{replyTypes[reply.classification].label}</Badge>
                   </div>
                   <p className="mt-1 text-sm text-muted">{reply.company}{reply.receivedAt && <> <time dateTime={reply.receivedAt}>{timeAgo(reply.receivedAt)}</time></>}</p>
                 </article>
               ))}
-            </section>
-          </div>
-
-          <dl className="summary-strip tabular" aria-label="Outreach totals">
-            {[
-              ['Campaigns', companies.length],
-              ['Verified leads', `${formatCount(verified)} / ${formatCount(people.length)}`],
-              ['Mails sent', sent],
-              ['Replies logged', replies.length],
-            ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{typeof value === 'number' ? formatCount(value) : value}</dd></div>)}
-          </dl>
-
-          <div className="split overview-records">
-            <section className="panel activity-sheet">
-              <CardHeader title="Outreach activity" subtitle="Last seven days" />
-              {live ? <ActivityChart data={activity} /> : (
-                <div className="activity-empty">
-                  <h3>No send history in demo mode</h3>
-                </div>
-              )}
             </section>
             <section className="panel">
               <CardHeader title="Reply breakdown" subtitle={replies.length ? `${interested} interested, ${bounces} ${bounces === 1 ? 'bounce' : 'bounces'}` : undefined} />
               <ReplyBreakdown replies={replies} />
             </section>
           </div>
-
-          <section className="panel overview-pipeline">
-            <CardHeader title="Outreach pipeline" />
-            <PipelineSteps steps={AGENT_STEPS} stateFor={(key) => steps[key] ?? 'queued'} />
-          </section>
         </>
       )}
     </>

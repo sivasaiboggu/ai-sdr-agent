@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Send, WifiOff } from 'lucide-react'
+import { Bot, Send, User, WifiOff } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { z } from 'zod/mini'
 import {
@@ -157,7 +157,7 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
       <div className="split chat-layout">
         <section className="panel conversation-sheet">
           <CardHeader title="Conversation"
-            action={<Badge tone={apiStatus === 'online' ? 'verified' : 'muted'} dot>{apiStatus === 'online' ? 'Online' : apiStatus === 'offline' ? 'Offline' : 'Connecting'}</Badge>} />
+            action={<Badge tone={apiStatus === 'online' ? 'verified' : 'muted'}>{apiStatus === 'online' ? 'Online' : apiStatus === 'offline' ? 'Offline' : 'Connecting'}</Badge>} />
           <div ref={transcript} className="transcript space-y-5 p-5" role="log" aria-label="Agent conversation"
             aria-live={streaming ? 'off' : 'polite'} aria-busy={streaming}
             onScroll={(event) => {
@@ -166,7 +166,7 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
             }}>
             {messages.map((message, index) => (
               <div key={index} className="message" data-role={message.role}>
-                <p className="message-author">{message.role === 'user' ? 'You' : 'Agent'}</p>
+                <p className="message-author">{message.role === 'user' ? <User size={16} /> : <Bot size={16} />}{message.role === 'user' ? 'You' : 'Agent'}</p>
                 <p className="mt-1">{message.text || 'Researching…'}</p>
               </div>
             ))}
@@ -191,44 +191,36 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
         </section>
 
         <aside className="space-y-6" aria-label="Chat tools">
-          <section className="panel">
-            {busy || runFinished ? (
-              <>
-                <CardHeader title="Run progress" action={runFinished && !busy ? <Button onClick={() => setRunFinished(false)}>New research</Button> : undefined} />
-                <div className="progress-meter" role="progressbar" aria-label="Research and drafting progress"
-                  aria-valuemin={0} aria-valuemax={3} aria-valuenow={runFinished ? 3 : step}>
-                  <span style={{ transform: `scaleX(${(runFinished ? 3 : step) / 3})` }} />
-                </div>
-                <div className="px-4">
-                  <PipelineSteps compact steps={AGENT_STEPS.slice(0, 4)} stateFor={(key) => {
-                    const index = AGENT_STEPS.findIndex((stage) => stage.key === key)
-                    if (key === 'approval') return runFinished && drafts.length ? 'waiting' : 'queued'
-                    return runFinished || index < step ? 'done' : index === step ? 'current' : 'queued'
-                  }} />
-                </div>
-              </>
-            ) : (
-              <>
-                <CardHeader title="Research a company" />
-                {suggestions.map((company) => (
-                  <button type="button" key={company} className="board-button border-t border-rule" onClick={() => ask(`Research ${company} and draft mails`)}>
-                    <span>Research {company}</span>
-                  </button>
-                ))}
-              </>
-            )}
+          <section className="panel chat-pipeline">
+            <CardHeader title="Outreach pipeline" action={runFinished && !busy ? <Button onClick={() => setRunFinished(false)}>Show research suggestions</Button> : undefined} />
+            <PipelineSteps compact steps={AGENT_STEPS.slice(0, 4)} stateFor={(key) => {
+              const index = AGENT_STEPS.findIndex((stage) => stage.key === key)
+              if (key === 'approval') return runFinished && drafts.length ? 'waiting' : 'queued'
+              if (runFinished || (busy && index < step)) return 'done'
+              return busy && index === step ? 'current' : 'queued'
+            }} />
           </section>
+          {!busy && !runFinished && (
+            <section className="panel">
+              <CardHeader title="Research a company" />
+              {suggestions.map((company) => (
+                <button type="button" key={company} className="board-button border-t border-rule" onClick={() => ask(`Research ${company} and draft mails`)}>
+                  <span>Research {company}</span>
+                </button>
+              ))}
+            </section>
+          )}
           {resultCompany && (resultCompany.summary || hasContacts) && (
             <section className="panel">
               <CardHeader title={resultCompany.name} />
               <div className="space-y-3 px-5 py-4">
                 {resultCompany.summary && <p className="text-sm text-muted">{resultCompany.summary}</p>}
-                {hasContacts && <Link to={`/leads?company=${encodeURIComponent(resultCompany.name)}`} className="text-link">View company leads</Link>}
+                {hasContacts && <Link to={`/leads?company=${encodeURIComponent(resultCompany.name)}`} className="text-link">View leads</Link>}
               </div>
             </section>
           )}
           <section className="panel">
-            <CardHeader title="Drafts from this chat" action={<Link to={companyName ? `/drafts?company=${encodeURIComponent(companyName)}` : '/drafts'} className="text-link">{companyName ? 'Open company queue' : 'View drafts'}</Link>} />
+            <CardHeader title="Drafts from this chat" action={<Link to={companyName ? `/drafts?company=${encodeURIComponent(companyName)}` : '/drafts'} className="text-link">Review drafts</Link>} />
             {!drafts.length && <p className="p-5 text-sm text-muted">Drafts from your research will appear here.</p>}
             {drafts.map((draft) => (
               <article key={`${draft.company}-${draft.to}`} className="ledger-row p-4">

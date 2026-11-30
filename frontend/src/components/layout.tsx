@@ -148,7 +148,7 @@ export function Topbar({ dark, onToggleTheme, menuOpen, onOpenSidebar, onOpenPal
           </label>
         )}
         <span className="connection">
-          <span className={`status-dot ${health ? 'tone-success' : 'tone-muted'}`} aria-hidden="true" />{backendLabel}{gmail && <span className="connection-detail">{gmail}</span>}
+          {backendLabel}{gmail && <span className="connection-detail">{gmail}</span>}
         </span>
         <button className="command-trigger" onClick={onOpenPalette} aria-label="Commands" aria-keyshortcuts="Control+k Meta+k">
           <Command size={16} aria-hidden="true" /><span>Commands</span>

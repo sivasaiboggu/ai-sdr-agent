@@ -111,7 +111,7 @@ export default function Discover() {
             {boards.map((board) => (
               <button type="button" className="board-button" key={board.id} aria-pressed={selected?.id === board.id} onClick={() => setSelectedId(board.id)}>
                 <span><strong className="block">{board.name}</strong><span className="block text-sm text-muted">{board.focus}</span></span>
-                <Badge tone={boardStatus[board.signin].tone} dot>{boardStatus[board.signin].label}</Badge>
+                <Badge tone={boardStatus[board.signin].tone}>{boardStatus[board.signin].label}</Badge>
               </button>
             ))}
           </section>

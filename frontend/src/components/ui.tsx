@@ -36,12 +36,11 @@ const badgeTone: Record<string, string> = {
   bounce: 'danger', 'out-of-office': 'info', warning: 'warning',
 }
 
-export function Badge({ tone = 'muted', dot = false, children, className }: {
-  tone?: string; dot?: boolean; children: ReactNode; className?: string
+export function Badge({ tone = 'muted', children, className }: {
+  tone?: string; children: ReactNode; className?: string
 }) {
   return (
     <span className={cn('status', `tone-${badgeTone[tone] ?? 'muted'}`, className)}>
-      {dot && <span className="status-dot" aria-hidden="true" />}
       {children}
     </span>
   )
@@ -136,11 +135,11 @@ export function PipelineSteps({ steps, stateFor, compact = false }: {
 }) {
   return (
     <ol className={cn('pipeline', compact && 'pipeline--compact')}>
-      {steps.map((step) => {
+      {steps.map((step, index) => {
         const state = stateFor(step.key)
         return (
           <li key={step.key} data-state={state} aria-current={state === 'current' || state === 'waiting' ? 'step' : undefined}>
-            <span className="pipeline-mark" aria-hidden="true">{state === 'done' && <Check size={12} />}</span>
+            <span className="pipeline-mark" aria-hidden="true">{state === 'done' ? <Check size={15} /> : String(index + 1).padStart(2, '0')}</span>
             <div>
               <strong>{step.label}</strong>
               {!compact && <p>{step.detail}</p>}

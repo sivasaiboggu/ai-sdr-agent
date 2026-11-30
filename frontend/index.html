@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Research companies, find verified contacts, review outreach drafts, and track replies in SDR Agent." />
-    <meta name="theme-color" content="#f5f7fb" />
+    <meta name="theme-color" content="#f2f4f7" />
     <meta property="og:title" content="SDR Agent | Outreach ledger" />
     <meta property="og:description" content="Company research, verified leads, drafts, and replies in one workspace." />
     <meta property="og:type" content="website" />
@@ -19,13 +19,13 @@
       try {
         const theme = localStorage.getItem('sdr-theme')
         if (theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.classList.add('dark')
+          document.documentElement.dataset.theme = 'dark'
         }
       } catch {}
     </script>
   </head>
   <body>
-    <noscript><p>Enable JavaScript to open the SDR Agent workspace.</p></noscript>
+    <noscript><main><h1>SDR Agent</h1><p>Research companies, review draft mails, and track replies. Enable JavaScript to open the workspace.</p></main></noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

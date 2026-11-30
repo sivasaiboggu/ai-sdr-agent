@@ -1,15 +1,8 @@
+/* Hallmark · theme: custom · shape: app screen · posture: restrained · nav: workspace · footer: none */
 @font-face {
   font-family: 'Archivo';
   src: url('@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2') format('woff2');
   font-style: normal;
   font-weight: 100 900;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'IBM Plex Mono';
-  src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 500;
   font-display: swap;
 }

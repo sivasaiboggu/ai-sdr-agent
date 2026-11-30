@@ -18,6 +18,7 @@ export default function Drafts({ onToast, health }: {
   const live = Boolean(data?.live)
   const [acceptedKeys, setAcceptedKeys] = useState<Set<string>>(new Set())
   const [sending, setSending] = useState(false)
+  const [approvalError, setApprovalError] = useState<{ company: string; message: string } | null>(null)
   const inFlight = useRef(false)
   const [edit, setEdit] = useState<{ id: number; subject: string; body: string } | null>(null)
   const [editError, setEditError] = useState('')
@@ -74,6 +75,7 @@ export default function Drafts({ onToast, health }: {
     if (inFlight.current || !draft.company || !live) return
     inFlight.current = true
     setSending(true)
+    setApprovalError(null)
     try {
       const ids = batch.flatMap(({ id }) => id === undefined ? [] : [id])
       const result = await approveCompany(draft.company, ids.length === batch.length ? ids : undefined)
@@ -92,7 +94,7 @@ export default function Drafts({ onToast, health }: {
         unsent || !accepted.length ? 'error' : 'success')
     } catch (error) {
       invalidateLiveData()
-      onToast(error instanceof Error ? error.message : 'Couldn’t approve the drafts. Try again.', 'error')
+      setApprovalError({ company: draft.company, message: error instanceof Error ? error.message : 'Couldn’t approve the drafts. Try again.' })
     } finally {
       inFlight.current = false
       setSending(false)
@@ -111,7 +113,7 @@ export default function Drafts({ onToast, health }: {
             <RecordsUnavailable>The draft queue is unavailable.</RecordsUnavailable>
           ) : !selected ? (
             <EmptyState icon={Mail} title="No drafts waiting" body="Ask the agent to research a company and write drafts for its verified contacts."
-              action={<ActionLink to="/chat" variant="brand">Research a company</ActionLink>} />
+              action={<ActionLink to="/chat" variant="brand">Start a campaign</ActionLink>} />
           ) : (
             <div className="draft-layout">
               <section className="panel draft-index">
@@ -129,6 +131,7 @@ export default function Drafts({ onToast, health }: {
               </section>
               <article className="panel letter-sheet" key={draftKey(selected)}>
                 <header className="letter-heading">
+                  <h2 className="section-title break-words">{selected.subject}</h2>
                   <div className="flex items-center gap-3">
                     <Avatar name={selected.name} />
                     <div className="min-w-0">
@@ -136,19 +139,18 @@ export default function Drafts({ onToast, health }: {
                       <p className="break-all font-mono text-xs text-muted">{selected.to}</p>
                     </div>
                   </div>
-                  <h2 className="section-title mt-4 break-words">{selected.subject}</h2>
                   {selected.status?.startsWith('failed: ') && <p className="mt-2 text-sm text-danger">The previous delivery failed. This draft is still in the queue.</p>}
                 </header>
                 {editing ? (
                   <form className="space-y-4 p-5 sm:p-6" onSubmit={commitEdit}>
                     <div>
                       <label htmlFor="draft-subject" className="control-label">Subject</label>
-                      <input id="draft-subject" className="input" value={editing.subject} required maxLength={120} aria-describedby={editError ? "draft-error" : undefined}
+                      <input id="draft-subject" className="input" value={editing.subject} required maxLength={120} aria-invalid={Boolean(editError)} aria-describedby={editError ? "draft-error" : undefined}
                         onChange={(event) => setEdit({ ...editing, subject: event.target.value })} />
                     </div>
                     <div>
                       <label htmlFor="draft-body" className="control-label">Message</label>
-                      <textarea id="draft-body" className="input resize-y" rows={11} value={editing.body} required maxLength={10000} aria-describedby={editError ? "draft-error" : undefined}
+                      <textarea id="draft-body" className="input resize-y" rows={11} value={editing.body} required maxLength={10000} aria-invalid={Boolean(editError)} aria-describedby={editError ? "draft-error" : undefined}
                         onChange={(event) => setEdit({ ...editing, body: event.target.value })} />
                     </div>
                     {editError && <p className="field-error" id="draft-error" role="alert">{editError}</p>}
@@ -161,7 +163,11 @@ export default function Drafts({ onToast, health }: {
                   <>
                     <div className="letter-body"><p className="letter whitespace-pre-wrap">{selected.body}</p></div>
                     <footer className="approval-footer">
+                      <h3 className="font-semibold">Company approval</h3>
                       {sendMode && <p className="mb-2 text-sm text-muted">{sendMode}</p>}
+                      {approvalError && approvalError.company === selected.company && (
+                        <p className="field-error mb-2" role="alert">{approvalError.message}</p>
+                      )}
                       <details className="mb-4 text-sm">
                         <summary className="cursor-pointer font-semibold">{batch.length} {batch.length === 1 ? 'recipient' : 'recipients'} at {selected.company}</summary>
                         <ul className="mt-2">

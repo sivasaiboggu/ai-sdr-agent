@@ -59,13 +59,13 @@ export default function Campaigns({ query }: { query: string }) {
                   <article key={c.name} className="campaign-line ledger-row">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2>{c.name}</h2><Badge dot tone={c.status} className="capitalize">{c.status}</Badge>
+                        <h2>{c.name}</h2><Badge tone={c.status} className="capitalize">{c.status}</Badge>
                       </div>
                       {c.role && <p className="mt-1 text-sm font-medium">{c.role}</p>}
                       <p className="mt-2 max-w-prose text-sm text-muted">{c.summary || 'No company summary recorded.'}</p>
                       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
                         <Link className="text-link" to={`/leads${target}`}>View leads</Link>
-                        <Link className="text-link" to={`/drafts${target}`}>View drafts</Link>
+                        <Link className="text-link" to={`/drafts${target}`}>Review drafts</Link>
                         {c.replies > 0 && <Link className="text-link" to={`/replies${target}`}>View replies</Link>}
                       </div>
                     </div>
