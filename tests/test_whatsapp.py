@@ -58,7 +58,7 @@ def test_whatsapp_yes_sends_when_gmail_enabled(monkeypatch, tmp_path):
                         lambda *a, **k: "<test-id@sdr-agent.local>")
     handle_text("+919573719117", "research iion")
     reply = handle_text("+919573719117", "YES")
-    assert "sending" in reply.lower()
+    assert reply.startswith("Sent ")
     assert "dry-run" not in reply.lower()
     assert ": sent" in reply
 
@@ -141,3 +141,42 @@ def test_webhook_without_id_is_always_processed(monkeypatch):
     assert client.post("/whatsapp/webhook", json=body).json()["status"] == "ok"
     assert client.post("/whatsapp/webhook", json=body).json()["status"] == "ok"
     assert len(calls) == 2
+
+
+def test_whatsapp_yes_reports_mixed_outcomes(monkeypatch):
+    from backend.app.agents import sender
+    from backend.app.whatsapp import webhook
+
+    monkeypatch.setitem(webhook._PENDING, SENDER, {"company": "iion", "drafts": []})
+    outcomes = [
+        {"to": "dry@example.com", "status": "draft (dry-run)"},
+        {"to": "blocked@example.com", "status": "blocked: quality check"},
+        {"to": "failed@example.com", "status": "failed: SMTP refused"},
+    ]
+    monkeypatch.setattr(sender, "send_drafts", lambda *args, **kwargs: {"sent": outcomes})
+    reply = handle_text(SENDER, "YES")
+    assert "nothing was really sent" in reply
+    for mail in outcomes:
+        assert f"{mail['to']}: {mail['status']}" in reply
+
+
+def test_webhook_retries_delivery_after_handler_raises(monkeypatch):
+    from backend.app.whatsapp import webhook
+
+    attempts = []
+    replies = []
+
+    def handle(_sender, text):
+        attempts.append(text)
+        if len(attempts) == 1:
+            raise RuntimeError("Temporary error")
+        return "Handled"
+
+    monkeypatch.setattr(webhook, "handle_text", handle)
+    monkeypatch.setattr(webhook, "send_whatsapp", lambda *args: replies.append(args))
+    body = _cloud_body("wamid.retry", "research iion")
+    assert client.post("/whatsapp/webhook", json=body).status_code == 500
+    assert client.post("/whatsapp/webhook", json=body).json()["status"] == "ok"
+    assert client.post("/whatsapp/webhook", json=body).json()["status"] == "duplicate"
+    assert attempts == ["research iion", "research iion"]
+    assert replies == [(SENDER, "Handled")]

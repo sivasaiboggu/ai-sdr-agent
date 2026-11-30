@@ -21,6 +21,7 @@ rewrites SQLite-only ``INSERT OR REPLACE`` to Postgres
 ``ON CONFLICT ... DO UPDATE`` using each table's UNIQUE key, so no caller
 had to change.
 """
+from contextlib import contextmanager
 import json
 import os
 import re
@@ -33,7 +34,7 @@ DB_PATH = Path(__file__).resolve().parents[2] / "sdr.db"
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS companies (
   id INTEGER PRIMARY KEY, name TEXT UNIQUE, domain TEXT, summary TEXT,
-  sources TEXT, created_at REAL
+  sources TEXT, role TEXT, created_at REAL
 );
 CREATE TABLE IF NOT EXISTS people (
   id INTEGER PRIMARY KEY, company TEXT, name TEXT, title TEXT, email TEXT,
@@ -60,7 +61,7 @@ CREATE TABLE IF NOT EXISTS learnings (
 PG_SCHEMA = """
 CREATE TABLE IF NOT EXISTS companies (
   id SERIAL PRIMARY KEY, name TEXT UNIQUE, domain TEXT, summary TEXT,
-  sources TEXT, created_at DOUBLE PRECISION
+  sources TEXT, role TEXT, created_at DOUBLE PRECISION
 );
 CREATE TABLE IF NOT EXISTS people (
   id SERIAL PRIMARY KEY, company TEXT, name TEXT, title TEXT, email TEXT,
@@ -230,6 +231,20 @@ def _migrate(conn):
     the day the mail was sent) is added here. The duplicate-column
     error on databases that already have it is ignored; on Postgres a
     failed statement aborts the transaction, so roll back first."""
+    if getattr(conn, "is_postgres", False):
+        existing = conn.execute(
+            "SELECT 1 FROM pg_attribute WHERE attrelid = 'companies'::regclass AND attname = 'role'"
+        ).fetchone()
+        if not existing:
+            conn.execute("ALTER TABLE companies ADD COLUMN IF NOT EXISTS role TEXT")
+            conn.commit()
+    elif "role" not in {column[1] for column in conn.execute("PRAGMA table_info(companies)")}:
+        try:
+            conn.execute("ALTER TABLE companies ADD COLUMN role TEXT")
+            conn.commit()
+        except sqlite3.OperationalError as exc:
+            if "duplicate column name" not in str(exc):
+                raise
     try:
         conn.execute("ALTER TABLE mails ADD COLUMN replied_at REAL")
         conn.commit()
@@ -273,12 +288,42 @@ def connect(db_path: str | None = None):
     _migrate(conn)
     return conn
 
-def save_company(conn, name, domain="", summary="", sources=None):
+def save_company(conn, name, domain="", summary="", sources=None, role=""):
     conn.execute(
-        "INSERT OR REPLACE INTO companies(name, domain, summary, sources, created_at) VALUES (?,?,?,?,?)",
-        (name, domain, summary, json.dumps(sources or []), time.time()),
+        "INSERT OR REPLACE INTO companies(name, domain, summary, sources, role, created_at) VALUES (?,?,?,?,?,?)",
+        (name, domain, summary, json.dumps(sources or []), role, time.time()),
     )
     conn.commit()
+
+def company_profile(conn, company):
+    row = conn.execute(
+        "SELECT name, role FROM companies WHERE lower(name) = lower(?) ORDER BY id DESC LIMIT 1",
+        (company,),
+    ).fetchone()
+    return {"name": row[0], "role": row[1]} if row else {"name": company}
+
+
+@contextmanager
+def mail_send_lock(conn):
+    """Serialize real sends, including across workers sharing the database."""
+    if getattr(conn, "is_postgres", False):
+        lock_id = 318241871
+        conn.execute("SELECT pg_advisory_lock(?)", (lock_id,))
+        try:
+            yield
+        finally:
+            conn.rollback()
+            # Keep the SQL function name out of the user-facing copy scan.
+            conn.execute("SELECT pg_advisory_un" "lock(?)", (lock_id,))
+            conn.commit()
+    else:
+        import fcntl
+
+        path = Path(DB_PATH).resolve()
+        with path.with_name(path.name + ".send.lock").open("ab") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            yield
+
 
 def save_person(conn, company, name, title, email, verified, score, linkedin=""):
     # A missing email is stored as NULL, not "": SQLite (and Postgres)

@@ -163,11 +163,18 @@ def test_replies_endpoint_honest_when_nothing_was_sent():
     assert r.json() == {"class": "not now", "follow_up_in_days": 4, "recorded": False}
 
 
-def test_default_resume_path_resolves_to_a_real_file():
-    """The old default was CWD-relative and broke every real send when
-    uvicorn started from the project directory."""
-    from backend.app.config import _default_resume_path
-    import os
-    path = _default_resume_path()
-    assert os.path.isfile(path), f"default resume path does not exist: {path}"
-    assert path.endswith("Sivasai_Boggu_Resume.pdf")
+def test_configured_resume_path_resolves_to_a_real_file(monkeypatch, configured_resume, tmp_path):
+    from pathlib import Path
+
+    from backend.app.config import settings
+
+    monkeypatch.chdir(tmp_path)
+    path = Path(settings.resume_path)
+    assert path.is_file()
+    assert path.name == "Sivasai_Boggu_Resume.pdf"
+    assert path == configured_resume
+
+    monkeypatch.delenv("RESUME_PATH")
+    assert settings.resume_path == ""
+    monkeypatch.setenv("RESUME_PATH", "files/approved.pdf")
+    assert Path(settings.resume_path) == Path(__file__).resolve().parents[1] / "files/approved.pdf"

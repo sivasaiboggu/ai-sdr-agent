@@ -22,7 +22,7 @@ quality gate is blocked by the sender instead of mailed.
 import asyncio
 import json
 
-from fastapi import APIRouter, FastAPI, HTTPException, Request
+from fastapi import APIRouter, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, PositiveInt
@@ -33,6 +33,7 @@ from backend.app.graph import run_campaign, stage_listener
 from backend.app import memory as mem
 from backend.app.agents import sender
 from backend.app.quality import check_draft
+from backend.app.tools.search import normalize_company, parse_company as _parse_company
 from backend.app.whatsapp import webhook as wa
 
 APP_VERSION = "0.9.7"
@@ -117,30 +118,6 @@ def health():
         "gemini_configured": settings.has_gemini,
         "apollo_configured": settings.has_apollo,
     }
-
-
-def _parse_company(message: str) -> str | None:
-    """Plain-language parsing: 'research <company>' / 'draft mails for <company>'.
-    The company name itself is returned clean: the chat suggestion chips
-    read 'Research iion and draft mails', and the old parser returned the
-    whole tail — 'iion and draft mails' — as the company, which the people
-    agent then saved verbatim (see graph.run_campaign, which now also
-    normalises). Trailing action phrases are stripped as suffixes, so a
-    real 'and' inside a company name ('Smith and Co') survives."""
-    msg = message.lower()
-    for token in ["research ", "draft mails for ", "find leads at ", "mail founders of "]:
-        if token in msg:
-            idx = msg.find(token)
-            company = message[idx + len(token):].strip()
-            low = company.lower()
-            for suffix in [" and draft mails", " and draft mail", " and send mails",
-                           " and send mail", " and send", " and mail them",
-                           " and email them", " and approve", " please"]:
-                if low.endswith(suffix):
-                    company = company[: -len(suffix)].strip()
-                    low = company.lower()
-            return company or None
-    return None
 
 
 @router.post("/chat")
@@ -271,9 +248,12 @@ def approve(req: ApproveRequest):
     if not req.approve:
         return {"sent": [], "company": req.company, "detail": "Not approved."}
 
-    company = req.company.strip()
-    conn = mem.connect()
+    company = normalize_company(req.company)
+    if not company:
+        raise HTTPException(status_code=400, detail="Company is required.")
+    conn = None
     try:
+        conn = mem.connect()
         sent_count = conn.execute(
             "SELECT COUNT(*) FROM mails WHERE lower(company) = lower(?) AND status = 'sent'", (company,),
         ).fetchone()[0]
@@ -285,6 +265,7 @@ def approve(req: ApproveRequest):
         rows = mem.pending_drafts(conn, company)
         if sent_count and (req.draft_ids is None or any(not row[5].startswith("failed: ") for row in rows)):
             raise HTTPException(status_code=409, detail=f"Already sent {sent_count} mail(s) to {company}. Check the reply log before contacting them again.")
+        profile = mem.company_profile(conn, company) if rows else None
         ids = [row[0] for row in rows]
         if req.draft_ids is not None and sorted(ids) != sorted(req.draft_ids):
             raise HTTPException(status_code=409, detail="The review queue changed. Check the current drafts before approving.")
@@ -297,15 +278,20 @@ def approve(req: ApproveRequest):
                 conn.rollback()
                 raise HTTPException(status_code=409, detail="The review queue changed. Check the current drafts before approving.")
             conn.commit()
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail="Could not verify approval against campaign memory.") from exc
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
 
     if ids:
         drafts = [
             {"approval_id": draft_id, "name": recipient, "to": email, "subject": subject, "body": body}
             for draft_id, recipient, email, subject, body, _ in rows
         ]
-        return {"sent": sender.send_drafts({"company": company, "drafts": drafts}, dry_run=False)["sent"], "company": company}
+        return {"sent": sender.send_drafts({"company": company, "drafts": drafts, "profile": profile}, dry_run=False)["sent"], "company": company}
 
     # Older clients can still run the dry-run workflow on an empty queue.
     if settings.gmail_send_enabled:
@@ -369,18 +355,22 @@ def coverage():
 
 
 @router.get("/campaigns")
-def campaigns():
+def campaigns(limit: int | None = Query(None, ge=1, le=500), offset: int = Query(0, ge=0)):
     try:
         conn = mem.connect()
         try:
             companies = conn.execute("SELECT name, summary FROM companies").fetchall()
-            mails = conn.execute(
+            query = (
                 "SELECT company, recipient, email, subject, body, status, reply_class, sent_at, replied_at, id "
                 "FROM mails AS candidate WHERE status NOT IN ('superseded', 'sending') AND "
                 f"(NOT {mem.PENDING_MAIL} OR id = (SELECT MAX(id) FROM mails "
                 "WHERE lower(company) = lower(candidate.company) AND lower(email) = lower(candidate.email) "
                 "AND status NOT IN ('superseded', 'draft (dry-run)'))) ORDER BY id DESC"
-            ).fetchall()
+            )
+            if limit is not None:
+                mails = conn.execute(query + " LIMIT ? OFFSET ?", (limit, offset)).fetchall()
+            else:
+                mails = conn.execute(query).fetchall()[offset:]
         finally:
             conn.close()
     except Exception as e:

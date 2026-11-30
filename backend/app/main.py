@@ -8,6 +8,7 @@ import argparse
 import json
 import sys
 from backend.app.graph import run_campaign
+from backend.app.tools.search import parse_company
 
 def main():
     parser = argparse.ArgumentParser(description="AI SDR Agent — chat-first lead research")
@@ -16,15 +17,7 @@ def main():
     parser.add_argument("--no-dry-run", action="store_true", help="Actually send (requires GMAIL_SEND_ENABLED=true)")
     args = parser.parse_args()
 
-    msg = args.message.lower()
-    company = "iion"
-    for token in ["research ", "draft mails for ", "find leads at ", "mail founders of "]:
-        if token in msg:
-            idx = msg.find(token)
-            rest = args.message[idx + len(token):].strip()
-            if rest:
-                company = rest
-            break
+    company = parse_company(args.message) or "iion"
 
     print(f"AI SDR Agent — researching {company} ...")
     result = run_campaign(company, approve=args.send, dry_run=not args.no_dry_run)

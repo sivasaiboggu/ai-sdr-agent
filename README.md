@@ -118,7 +118,7 @@ Run the API:
 uvicorn backend.app.api:app --reload --port 8000
 # POST /chat {"message": "Research iion and draft mails"}
 # POST /approve {"company": "iion", "approve": true}
-# GET  /campaigns
+# GET  /campaigns (optional limit and offset, newest first)
 ```
 
 Run the dashboard:
@@ -462,7 +462,7 @@ docker compose up --build
 | `CORS_ORIGINS` | Comma-separated browser origins allowed to call the API (default `http://localhost:5173,http://localhost:3000`). Add the deployed frontend origin. |
 | `PORT` | Port the API listens on (`8000` locally; hosts like Render set it). |
 | `VITE_API_URL` | Frontend only (`frontend/.env.example`): deployed backend origin, e.g. `https://ai-sdr-agent-api.onrender.com`. Unset = relative `/api/*` (dev proxy only). |
-| `RESUME_PATH` | PDF attached to every mail. |
+| `RESUME_PATH` | Required for real sends. Use an absolute PDF path or a path relative to the repository root. Dry runs work without a PDF. |
 
 > Postgres note: since v0.9, a Postgres `DATABASE_URL` switches storage
 > to Postgres (see Deployment); SQLite remains the default.

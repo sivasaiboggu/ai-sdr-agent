@@ -17,12 +17,35 @@ environment cannot redirect a test at a real database either. A test
 that needs its own database still sets ``DB_PATH`` itself — the
 monkeypatch in the test body runs after this fixture and wins.
 """
+from datetime import date
+
 import pytest
 
 from backend.app import memory as mem
+from backend.app.tools import search
 
 
 @pytest.fixture(autouse=True)
 def _isolate_test_database(monkeypatch, tmp_path):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.setattr(mem, "DB_PATH", str(tmp_path / "test.db"))
+
+
+@pytest.fixture(autouse=True)
+def _seed_research_clock(monkeypatch):
+    """Exercise seeded campaigns as of the date their research was collected."""
+    class ResearchDate(date):
+        @classmethod
+        def today(cls):
+            return search.SEED_RESEARCH_DATE
+
+    monkeypatch.setattr(search, "date", ResearchDate)
+
+
+@pytest.fixture(autouse=True)
+def configured_resume(monkeypatch, tmp_path):
+    """Use a temporary attachment in tests that mock Gmail."""
+    resume = tmp_path / "Sivasai_Boggu_Resume.pdf"
+    resume.write_bytes(b"%PDF-1.4")
+    monkeypatch.setenv("RESUME_PATH", str(resume))
+    return resume

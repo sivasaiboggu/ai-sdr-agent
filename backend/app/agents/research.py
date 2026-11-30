@@ -10,7 +10,7 @@ def run(state: dict) -> dict:
     conn = mem.connect()
     try:
         mem.save_company(conn, profile["name"], profile.get("domain", ""),
-                         profile["summary"], profile["sources"])
+                         profile["summary"], profile["sources"], profile.get("role", ""))
     finally:
         conn.close()
     return {**state, "profile": profile}

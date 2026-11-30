@@ -42,12 +42,14 @@ def lead_score(title: str) -> int:
         return 100 if "ceo" in t else 95
     if "cto" in t or "cpo" in t or "chief technology" in t or "chief product" in t:
         return 90
+    if "chief people officer" in t:
+        return 80
     if "coo" in t or "cfo" in t or "chief" in t:
         return 85
-    if "talent" in t or "people" in t or "hr" in t or "hiring" in t or "recruit" in t:
-        return 80
     if "vp" in t or "vice president" in t or "director" in t or "head of" in t:
         return 75
+    if "talent" in t or "people" in t or "hr" in t or "hiring" in t or "recruit" in t:
+        return 80
     return 50
 
 def find_people(company: str) -> list[dict]:

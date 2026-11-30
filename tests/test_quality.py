@@ -108,10 +108,10 @@ def test_sender_gap_survives_blocked_draft_between_sends(monkeypatch, tmp_path):
     monkeypatch.setattr(sender_mod.time, "sleep", lambda s: sleeps.append(s))
     # Clock frozen: the whole batch happens at the same instant, so the
     # full gap must be slept before the second real send.
-    monkeypatch.setattr(sender_mod.time, "monotonic", lambda: 1000.0)
+    monkeypatch.setattr(sender_mod.time, "time", lambda: 1000.0)
 
     bad = {**GOOD, "body": GOOD["body"] + " [fix me]"}
-    second = {**GOOD, "to": "sanjaya@iion.io", "name": "Sanjaya Molligoda"}
+    second = {**GOOD, "to": "sanjaya@iion.io", "name": "Sanjaya Molligoda", "body": GOOD["body"].replace("Hi Wout,", "Hi Sanjaya,")}
     result = send_drafts({"company": "iion", "drafts": [GOOD, bad, second]}, dry_run=False)
     assert [s["status"] for s in result["sent"]] == ["sent", "blocked: body still contains a bracket or placeholder (e.g. [name], TODO)", "sent"]
     assert sleeps == [10], f"expected one full-gap sleep before the second real send, got {sleeps}"
@@ -224,8 +224,8 @@ def test_quality_greeting_needs_real_first_name():
 def test_normalize_company_strips_send_filler():
     """'Research acme and send' used to keep 'and send' in the company
     name; the filler list now covers the send/approve phrasings too."""
-    from backend.app.tools.search import normalize_company
-    assert normalize_company("acme and send") == "Acme"
-    assert normalize_company("acme and mail them") == "Acme"
-    assert normalize_company("acme and approve") == "Acme"
-    assert normalize_company("Research iion and draft mails") == "iion"
+    from backend.app.tools.search import normalize_company, parse_company
+    assert normalize_company("acme and send") == "acme"
+    assert normalize_company("acme and mail them") == "acme"
+    assert normalize_company("acme and approve") == "acme"
+    assert parse_company("Research iion and draft mails") == "iion"

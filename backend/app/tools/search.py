@@ -1,12 +1,12 @@
-"""Web search tool — real search when available, mock data otherwise.
+"""Web search tool - live search and dated research.
 Every fact returned carries a source, so the Writer can cite it and
 never invents a company detail in a mail.
 """
-import os
+from datetime import date, timedelta
 
-# Verified, researched company profiles used in mock / offline mode.
-# These came from real research on 19 Nov 2026 — they are the seed data,
-# not live search results. Live search (DuckDuckGo HTML) is tried first.
+SEED_RESEARCH_DATE = date(2026, 11, 19)
+SEED_MAX_AGE = timedelta(days=7)
+
 KNOWN_COMPANIES = {
     "iion": {
         "name": "iion", "domain": "iion.io",
@@ -53,19 +53,31 @@ def _live_search(query: str):
     except Exception:
         return []
 
+COMPANY_COMMANDS = ("research ", "draft mails for ", "find leads at ", "mail founders of ")
+COMPANY_SUFFIXES = (
+    " and draft mails", " and draft mail", " and draft", " draft mails",
+    " and send mails", " and send mail", " and send them", " and send",
+    " and mail them", " and email them", " and approve", " please",
+)
+
+
 def normalize_company(text: str) -> str:
-    """Map a free-text mention to a known company name, else return it cleaned.
-    Handles multi-word names like 'Alchemyst AI' / 'Discover Dollar'."""
-    low = text.lower()
-    for key in KNOWN_COMPANIES:
-        if key in low:
-            return KNOWN_COMPANIES[key]["name"]
-    # Strip trailing filler words from a chat command.
-    for filler in [" and draft mails", " and draft", " draft mails", " please",
-                   " and send", " and mail them", " and send them",
-                   " and email them", " and approve"]:
-        low = low.replace(filler, "")
-    return low.strip().title() or text.strip()
+    """Remove trailing commands and use the recorded spelling for known companies."""
+    company = text.strip()
+    while suffix := next((item for item in COMPANY_SUFFIXES if company.lower().endswith(item)), None):
+        company = company[:-len(suffix)].rstrip()
+    known = KNOWN_COMPANIES.get(company.lower())
+    return known["name"] if known else company
+
+
+def parse_company(message: str) -> str | None:
+    lower = message.lower()
+    for command in COMPANY_COMMANDS:
+        index = lower.find(command)
+        if index >= 0:
+            return normalize_company(message[index + len(command):]) or None
+    return None
+
 
 def search_company(company: str) -> dict:
     """Research one company. Returns summary + cited sources.
@@ -81,7 +93,12 @@ def search_company(company: str) -> dict:
     known = KNOWN_COMPANIES.get(key)
     if known:
         sources = list(dict.fromkeys(known["sources"] + [r["url"] for r in live]))
-        return {**known, "sources": sources, "live_results": live, "researched": True}
+        fresh = date.today() - SEED_RESEARCH_DATE <= SEED_MAX_AGE
+        profile = {**known, "sources": sources, "live_results": live,
+                   "researched": fresh, "researched_on": SEED_RESEARCH_DATE.isoformat()}
+        if not fresh:
+            profile.update(role="", summary=f"The role researched on {SEED_RESEARCH_DATE} needs a current posting before drafting.")
+        return profile
     if live:
         return {"name": company, "domain": "", "summary": f"Found {len(live)} web results for {company}; top: {live[0]['title']}.",
                 "sources": [r["url"] for r in live], "role": "", "live_results": live, "researched": True}

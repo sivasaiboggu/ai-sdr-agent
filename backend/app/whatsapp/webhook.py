@@ -39,18 +39,12 @@ _SEEN_MESSAGE_IDS: "OrderedDict[str, None]" = OrderedDict()
 _MAX_SEEN_IDS = 1000
 
 
-def _is_duplicate_delivery(message_id: str | None) -> bool:
-    """True when this delivery was already handled. Messages without an
-    id (no Cloud API id / no Twilio MessageSid) can't be deduped and are
-    always processed."""
-    if not message_id:
-        return False
-    if message_id in _SEEN_MESSAGE_IDS:
-        return True
-    _SEEN_MESSAGE_IDS[message_id] = None
-    while len(_SEEN_MESSAGE_IDS) > _MAX_SEEN_IDS:
-        _SEEN_MESSAGE_IDS.popitem(last=False)
-    return False
+def _mark_delivery_handled(message_id: str | None) -> None:
+    if message_id:
+        _SEEN_MESSAGE_IDS[message_id] = None
+        while len(_SEEN_MESSAGE_IDS) > _MAX_SEEN_IDS:
+            _SEEN_MESSAGE_IDS.popitem(last=False)
+
 
 def handle_text(sender: str, text: str) -> str:
     msg = text.strip()
@@ -66,7 +60,8 @@ def handle_text(sender: str, text: str) -> str:
         if not company:
             return "Which company? Try 'research iion'."
         result = run_campaign(company, approve=False)
-        _PENDING[sender] = {"company": company, "drafts": result["drafts"]}
+        _PENDING[sender] = {"company": result["profile"]["name"], "drafts": result["drafts"],
+                            "profile": result["profile"]}
         people = "\n".join(
             f"• {p['name']} — {p['title']} — {p['email']}"
             for p in result["mailable"]) or "No verified emails found."
@@ -88,7 +83,7 @@ def handle_text(sender: str, text: str) -> str:
         if not pending:
             return "Nothing to send yet — first send 'research <company>'."
         from backend.app.agents import sender as sender_agent
-        state = {"company": pending["company"], "drafts": pending["drafts"]}
+        state = pending
         # dry_run=False lets the sender decide from settings: a real send
         # only when GMAIL_SEND_ENABLED=true, dry-run otherwise. The old
         # code passed dry_run=True unconditionally, so YES on WhatsApp
@@ -96,12 +91,11 @@ def handle_text(sender: str, text: str) -> str:
         # the user the mails were going out.
         sent = sender_agent.send_drafts(state, dry_run=False)
         _PENDING.pop(sender, None)
-        lines = "\n".join(f"• {s['to']}: {s['status']}" for s in sent["sent"])
-        if sent["sent"] and all(s["status"] == "draft (dry-run)" for s in sent["sent"]):
-            return (f"Approved — but this was a DRY-RUN, nothing was really sent "
-                    f"(Gmail sending is off in the backend). Set GMAIL_SEND_ENABLED=true "
-                    f"and a Gmail app password, then research again and reply YES:\n{lines}")
-        return f"Sending {len(sent['sent'])} mails, one every 5 minutes, PDF attached:\n{lines}"
+        outcomes = sent["sent"]
+        delivered = sum(mail["status"] == "sent" for mail in outcomes)
+        lines = "\n".join(f"• {mail['to']}: {mail['status']}" for mail in outcomes)
+        summary = f"Sent {delivered} of {len(outcomes)} mails." if delivered else "Approved, but nothing was really sent."
+        return f"{summary}\n{lines}" if lines else summary
 
     if low in ("no", "edit", "don't send"):
         _PENDING.pop(sender, None)
@@ -169,9 +163,10 @@ async def webhook_post(request: Request):
             return {"status": "ignored"}
     if not sender or not text:
         return {"status": "ignored"}
-    if _is_duplicate_delivery(message_id):
+    if message_id in _SEEN_MESSAGE_IDS:
         return {"status": "duplicate"}
     reply = handle_text(sender, text)
+    _mark_delivery_handled(message_id)
     try:
         send_whatsapp(sender, reply)
     except Exception:

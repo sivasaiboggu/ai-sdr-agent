@@ -13,7 +13,7 @@ GOOD = {
     "to": "sanjaya@iion.io",
     "subject": "I build autonomous agents with LangGraph — applying for iion's Agentic Workflows intern role",
     "body": (
-        "Hi Sanjaya,\n\nI looked at immersiion, your self-serve ad platform for "
+        "Hi Sanjaya,\n\nI looked at iion and immersiion, your self-serve ad platform for "
         "gaming — in week one I'd prototype an agent that drafts campaign setup "
         "from a brief and runs it in shadow mode, with a human approving before "
         "anything goes live.\n\nAt Whispry I build MERN apps and REST APIs, and "
@@ -79,7 +79,6 @@ def test_sender_real_send_records_sent(monkeypatch, tmp_path):
     monkeypatch.setattr("backend.app.config.settings.send_gap_seconds", 0)
     monkeypatch.setattr("backend.app.config.settings.gmail_send_enabled", True)
     monkeypatch.setattr("backend.app.config.settings.gmail_app_password", "app-pass-123")
-    monkeypatch.setattr("backend.app.config.settings.resume_path", str(tmp_path / "missing.pdf"))
     _mock_smtp(monkeypatch)
     result = send_drafts({"company": "iion", "drafts": [GOOD]}, dry_run=False)
     assert result["sent"][0]["status"] == "sent"
