@@ -6,7 +6,7 @@ import { fixture } from './proof-fixture.mjs'
 const [base, label, directory, mode = 'audit'] = process.argv.slice(2)
 if (!base || !label || !directory) throw new Error('Usage: node e2e/proof.mjs URL LABEL OUTPUT_DIR [audit|captures]')
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
-const screens = [['overview', '/', 'Overview'], ['discover', '/discover', 'Discover'], ['campaigns', '/campaigns', 'Campaigns'], ['leads', '/leads', 'Leads'], ['drafts', '/drafts', 'Draft mails'], ['replies', '/replies', 'Replies'], ['chat', '/chat', 'Agent chat'], ['missing', '/missing', 'Page not found']]
+const screens = [['overview', '/', 'Overview'], ['discover', '/discover', 'Discover'], ['campaigns', '/campaigns', 'Campaigns'], ['queue', '/campaigns?queue=review', 'Campaigns'], ['leads', '/leads', 'Leads'], ['drafts', '/drafts', 'Draft mails'], ['replies', '/replies', 'Replies'], ['chat', '/chat', 'Agent chat'], ['missing', '/missing', 'Page not found']]
 await mkdir(directory, {recursive:true})
 const browser = await chromium.launch({executablePath: process.env.CHROME_BIN})
 const failures = []
@@ -19,16 +19,21 @@ async function audit(page) {
     ({ id, targets: nodes.map((node) => node.target) }),
   ))
 }
-for (const colorScheme of ['light','dark']) {
+for (const colorScheme of mode === 'captures' ? ['light'] : ['light', 'dark']) {
   const context = await browser.newContext({colorScheme, reducedMotion:'reduce'})
   await context.addInitScript(theme => localStorage.setItem('sdr-theme', theme), colorScheme)
-  await context.route('**/api/**', (route) => {
+  let state = 'ready'
+  let loadingGate
+  await context.route('**/api/**', async (route) => {
     const path = new URL(route.request().url()).pathname.slice(4)
+    if (state === 'loading') await loadingGate
+    if (state === 'unavailable' && path === '/people') return route.fulfill({ status: 503 })
+    if (state === 'empty' && path === '/people') return route.fulfill({ json: { people: [] } })
     return route.fulfill(fixture(path))
   })
   const page = await context.newPage()
-  for (const width of mode === 'audit' ? [320,390,768,1440] : [390,1440]) {
-    await page.setViewportSize({width,height:width < 800 ? 844 : 1000})
+  for (const width of mode === 'audit' ? [320,390,768,1440] : [390,768,1440]) {
+    await page.setViewportSize({width,height: mode === 'captures' ? 800 : width < 800 ? 844 : 1000})
     for (const [name, route, heading] of screens) {
       await page.goto(`${base}/?proof=${width}-${name}#${route}`)
       await page.getByRole('heading',{level:1,name:heading,exact:true}).waitFor()
@@ -47,8 +52,30 @@ for (const colorScheme of ['light','dark']) {
         if (violations.length) failures.push({colorScheme,width,name,violations})
       }
       checks++
-      if ((width === 1440 && colorScheme === 'light') || (width === 390 && ['overview', 'drafts'].includes(name))) {
-        await page.screenshot({path:`${directory}/${label}-${name}-${colorScheme}-${width}.png`, animations:'disabled',fullPage:width===1440})
+      if (mode === 'captures' || (width === 1440 && colorScheme === 'light') || (width === 390 && ['overview', 'drafts'].includes(name))) {
+        await page.screenshot({path:`${directory}/${label}-${name}-${colorScheme}-${width}.png`, animations:'disabled',fullPage:mode === 'captures' || width === 1440})
+      }
+    }
+    if (mode === 'captures') {
+      for (const scenario of ['loading', 'empty', 'unavailable']) {
+        state = scenario
+        let release
+        if (scenario === 'loading') loadingGate = new Promise((resolve) => { release = resolve })
+        try {
+          await page.goto(`${base}/?proof=${width}-${scenario}#/leads`)
+          await page.getByRole('heading', { level: 1, name: 'Leads', exact: true }).waitFor()
+          if (scenario === 'loading') await page.getByText('Loading leads…').waitFor()
+          else await page.waitForFunction(() => !document.querySelector('.skeleton'))
+          await page.evaluate(() => document.fonts.ready)
+          if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) {
+            failures.push({ colorScheme, width, name: scenario, overflow: true })
+          }
+          await page.screenshot({ path: `${directory}/${label}-${scenario}-${colorScheme}-${width}.png`, fullPage: true })
+          checks++
+        } finally {
+          release?.()
+          state = 'ready'
+        }
       }
     }
     if (mode === 'audit' && [390, 1440].includes(width)) {

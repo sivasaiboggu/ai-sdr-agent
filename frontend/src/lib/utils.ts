@@ -14,11 +14,15 @@ export function initials(name: string) {
     .join('')
 }
 
+const relativeTime = new Intl.RelativeTimeFormat('en', { numeric: 'auto', style: 'short' })
+export const formatCount = new Intl.NumberFormat('en').format
+
 export function timeAgo(iso: string) {
-  const d = new Date(iso).getTime()
-  const s = Math.max(1, Math.floor((Date.now() - d) / 1000))
-  if (s < 60) return `${s}s ago`
-  if (s < 3600) return `${Math.floor(s / 60)}m ago`
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`
-  return `${Math.floor(s / 86400)}d ago`
+  const timestamp = new Date(iso).getTime()
+  if (!Number.isFinite(timestamp)) return ''
+  const seconds = Math.round((timestamp - Date.now()) / 1000)
+  if (Math.abs(seconds) < 60) return relativeTime.format(seconds, 'second')
+  if (Math.abs(seconds) < 3600) return relativeTime.format(Math.trunc(seconds / 60), 'minute')
+  if (Math.abs(seconds) < 86400) return relativeTime.format(Math.trunc(seconds / 3600), 'hour')
+  return relativeTime.format(Math.trunc(seconds / 86400), 'day')
 }

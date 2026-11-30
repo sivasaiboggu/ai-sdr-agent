@@ -1,6 +1,7 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Check, Info, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { fetchLiveData, invalidateLiveData } from '../lib/data'
 import { cn, initials } from '../lib/utils'
 
 type ButtonVariant = 'brand' | 'primary' | 'ghost'
@@ -64,11 +65,11 @@ export function LoadingState({ label }: { label: string }) {
   )
 }
 
-export function EmptyState({ icon: Icon, title, body, action }: {
-  icon: LucideIcon; title: string; body: string; action?: ReactNode
+export function EmptyState({ icon: Icon, title, body, action, inline = false }: {
+  icon: LucideIcon; title: string; body: string; action?: ReactNode; inline?: boolean
 }) {
   return (
-    <div className="empty panel">
+    <div className={cn('empty', !inline && 'panel')}>
       <Icon size={24} aria-hidden="true" />
       <h2>{title}</h2>
       <p>{body}</p>
@@ -85,18 +86,35 @@ export function DemoDataNotice({ what }: { what: string }) {
   return (
     <div role="note" className="notice demo-note">
       <Info size={16} aria-hidden="true" />
-      <span><strong>Demo data.</strong> Showing example {what}. Connect the backend to see your records.</span>
+      <span><strong>Demo data.</strong> Showing example {what}.</span>
+      <ReloadRecords label="Retry connection" />
     </div>
   )
 }
 
-export function PageHeader({ title, subtitle, section, actions }: {
-  title: string; subtitle?: string; section?: string; actions?: ReactNode
+function ReloadRecords({ label }: { label: string }) {
+  const [busy, setBusy] = useState(false)
+  return <Button className="notice-action" disabled={busy} onClick={async () => {
+    setBusy(true)
+    invalidateLiveData()
+    try {
+      await fetchLiveData()
+    } finally {
+      setBusy(false)
+    }
+  }}>{busy ? 'Loading records…' : label}</Button>
+}
+
+export function RecordsUnavailable({ children }: { children: ReactNode }) {
+  return <Alert tone="error"><span>{children}</span><ReloadRecords label="Reload records" /></Alert>
+}
+
+export function PageHeader({ title, subtitle, actions }: {
+  title: string; subtitle?: string; actions?: ReactNode
 }) {
   return (
     <header className="page-heading">
       <div>
-        {section && <p className="eyebrow">{section}</p>}
         <h1>{title}</h1>
         {subtitle && <p className="page-description">{subtitle}</p>}
       </div>

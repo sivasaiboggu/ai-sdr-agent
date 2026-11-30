@@ -1,4 +1,5 @@
 import type { buildActivity } from '../lib/activity'
+import { formatCount } from '../lib/utils'
 import { replyTypes, type ReplyType } from '../lib/replies'
 
 export function ActivityChart({ data }: { data: ReturnType<typeof buildActivity> }) {
@@ -11,7 +12,7 @@ export function ActivityChart({ data }: { data: ReturnType<typeof buildActivity>
       </div>
       <ul className="activity-plot" aria-label="Daily outreach activity">
         {data.map(({ day, sent, replies }) => (
-          <li key={day} title={`${day}: ${sent} sent, ${replies} replies`}>
+          <li key={day}>
             <div className="bars" aria-hidden="true">
               <span className="bar" style={{ height: `${sent / max * 100}%` }} />
               <span className="bar bar--replies" style={{ height: `${replies / max * 100}%` }} />
@@ -21,10 +22,10 @@ export function ActivityChart({ data }: { data: ReturnType<typeof buildActivity>
         ))}
       </ul>
       <details className="mt-4 text-sm">
-        <summary className="cursor-pointer font-semibold">Daily counts</summary>
-        <table className="mt-2 w-full text-left text-sm">
+        <summary className="chart-summary cursor-pointer font-semibold">Daily counts</summary>
+        <table className="mt-2 w-full text-left text-sm tabular">
           <thead className="text-muted"><tr><th scope="col">Day</th><th scope="col">Sent</th><th scope="col">Replies</th></tr></thead>
-          <tbody>{data.map((day) => <tr key={day.day}><th scope="row">{day.day}</th><td>{day.sent}</td><td>{day.replies}</td></tr>)}</tbody>
+          <tbody>{data.map((day) => <tr key={day.day}><th scope="row">{day.day}</th><td>{formatCount(day.sent)}</td><td>{formatCount(day.replies)}</td></tr>)}</tbody>
         </table>
       </details>
     </div>
@@ -44,7 +45,7 @@ export function ReplyBreakdown({ replies }: { replies: { classification: ReplyTy
             <span className="breakdown-track" aria-hidden="true">
               <span className={`tone-${replyTypes[key].tone}`} style={{ width: `${count / replies.length * 100}%` }} />
             </span>
-            <strong className="tabular">{count}</strong>
+            <strong className="tabular">{formatCount(count)}</strong>
           </li>
         )
       })}

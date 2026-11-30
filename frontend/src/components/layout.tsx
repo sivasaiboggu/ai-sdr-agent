@@ -46,12 +46,11 @@ function Navigation({ onClose }: { onClose?: () => void }) {
     <>
       <div className="sidebar-masthead">
         <Link className="identity" to="/" onClick={onClose}>
-          <LedgerMark /><span>Outreach ledger<small>SDR Agent</small></span>
+          <LedgerMark /><span>SDR Agent</span>
         </Link>
         {onClose && <button className="sidebar-close" type="button" onClick={onClose} aria-label="Close menu"><X size={20} /></button>}
       </div>
       <nav className="sidebar-navigation" aria-label="Workspace">
-        <p className="eyebrow">Workspace</p>
         {NAV.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} end onClick={onClose} className="nav-entry">
             <Icon size={17} aria-hidden="true" /><span>{label}</span>
@@ -59,7 +58,7 @@ function Navigation({ onClose }: { onClose?: () => void }) {
         ))}
         {campaigns.length > 0 && (
           <div className="sidebar-campaigns">
-            <p className="eyebrow">Campaigns</p>
+            <h2 className="nav-group-title">Company records</h2>
             {campaigns.map((c) => (
               <Link key={c.name} to={`/campaigns?company=${encodeURIComponent(c.name)}`} onClick={onClose}>
                 <span>{c.name}</span><span className="tabular" aria-label={`${c.leads} leads`}>{c.leads}</span>
@@ -71,11 +70,11 @@ function Navigation({ onClose }: { onClose?: () => void }) {
       <div className="sidebar-footer">
         <div className="sidebar-channel">
           <MessageCircle size={17} aria-hidden="true" />
-          <div><strong>WhatsApp bot</strong><p>Research, draft, or reply YES to approve.</p></div>
+          <div><strong>WhatsApp bot</strong><p>Reply YES to approve drafts.</p></div>
         </div>
         <div className="sidebar-profile">
           <Avatar name="Sivasai Boggu" size="sm" />
-          <div><strong>Sivasai Boggu</strong><p>IIIT Kottayam · BTech CS ’27</p></div>
+          <div><strong>Sivasai Boggu</strong><p>IIIT Kottayam, BTech CS ’27</p></div>
         </div>
       </div>
     </>
@@ -151,7 +150,7 @@ export function Topbar({ dark, onToggleTheme, menuOpen, onOpenSidebar, onOpenPal
         <span className="connection">
           <span className={`status-dot ${health ? 'tone-success' : 'tone-muted'}`} aria-hidden="true" />{backendLabel}{gmail && <span className="connection-detail">{gmail}</span>}
         </span>
-        <button className="command-trigger" onClick={onOpenPalette} aria-label="Commands" aria-keyshortcuts="Control+k Meta+k" title="Ctrl+K or ⌘K">
+        <button className="command-trigger" onClick={onOpenPalette} aria-label="Commands" aria-keyshortcuts="Control+k Meta+k">
           <Command size={16} aria-hidden="true" /><span>Commands</span>
         </button>
         <button className="icon-button" onClick={onToggleTheme} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>

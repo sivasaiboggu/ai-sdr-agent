@@ -1,5 +1,5 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { Route, Routes, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, CheckCircle2, Info } from 'lucide-react'
 import { NAV, Sidebar, Topbar, useBackendHealth } from './components/layout'
 import { ActionLink, Button, LoadingState, PageHeader } from './components/ui'
@@ -28,9 +28,9 @@ class RouteBoundary extends Component<{ children: ReactNode }, { failed: boolean
   render() {
     if (!this.state.failed) return this.props.children
     return (
-      <PageHeader section="Page error" title="This page couldn’t load"
-        subtitle="Reload the workspace, or return to the overview."
-        actions={<><Button variant="brand" onClick={() => window.location.reload()}>Reload workspace</Button><ActionLink to="/">Overview</ActionLink></>} />
+      <PageHeader title="This page couldn’t load"
+        subtitle="Reload this page or return to the overview."
+        actions={<><Button variant="brand" onClick={() => window.location.reload()}>Reload page</Button><ActionLink to="/">Overview</ActionLink></>} />
     )
   }
 }
@@ -40,12 +40,37 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [paletteUsed, setPaletteUsed] = useState(false)
-  const [query, setQuery] = useState('')
   const [toast, setToast] = useState<{ msg: string; tone: ToastTone } | null>(null)
   const toastTimer = useRef<number>()
   const main = useRef<HTMLElement>(null)
-  const { pathname } = useLocation()
-  const animateView = useNavigationType() !== 'POP'
+  const { pathname, key: locationKey } = useLocation()
+  const navigationType = useNavigationType()
+  const [params, setParams] = useSearchParams()
+  const [searchEdit, setSearchEdit] = useState<{ path: string; key: string; value: string } | null>(null)
+  const urlQuery = params.get('q') ?? ''
+  const editingHere = searchEdit?.path === pathname &&
+    (searchEdit.key === locationKey || navigationType === 'REPLACE')
+  const query = editingHere ? searchEdit.value : urlQuery
+
+  useEffect(() => {
+    if (!searchEdit) return
+    if (!editingHere || query === urlQuery) {
+      setSearchEdit(null)
+      return
+    }
+    // Keep the input responsive while the hash router commits a replacement.
+    const timer = window.setTimeout(() => {
+      const next = new URLSearchParams(params)
+      if (query) next.set('q', query)
+      else next.delete('q')
+      setParams(next, { replace: true })
+    }, 150)
+    return () => window.clearTimeout(timer)
+  }, [editingHere, params, query, searchEdit, setParams, urlQuery])
+
+  function setQuery(value: string) {
+    setSearchEdit({ path: pathname, key: locationKey, value })
+  }
   const previousPath = useRef(pathname)
   const [chatVisited, setChatVisited] = useState(pathname === '/chat')
   useEffect(() => { if (pathname === '/chat') setChatVisited(true) }, [pathname])
@@ -57,7 +82,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#090f1d' : '#f5f7fb')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim())
     try { localStorage.setItem('sdr-theme', dark ? 'dark' : 'light') } catch { /* Storage is optional. */ }
   }, [dark])
 
@@ -70,7 +95,7 @@ export default function App() {
   useEffect(() => () => window.clearTimeout(toastTimer.current), [])
 
   useEffect(() => {
-    document.title = `${NAV.find((item) => item.to === pathname)?.label ?? 'Page not found'} · SDR Agent`
+    document.title = `${NAV.find((item) => item.to === pathname)?.label ?? 'Page not found'} | SDR Agent`
     if (previousPath.current === pathname) return
     previousPath.current = pathname
     window.scrollTo({ top: 0 })
@@ -104,7 +129,7 @@ export default function App() {
         <Topbar dark={dark} onToggleTheme={toggleTheme} menuOpen={sidebarOpen} onOpenSidebar={() => setSidebarOpen(true)}
           onOpenPalette={openPalette} query={query} onQuery={setQuery} health={health} />
         <main ref={main} id="main-content" tabIndex={-1} className="workspace">
-          {pathname !== '/chat' && <div key={pathname} className={animateView ? 'view-enter' : undefined}>
+          {pathname !== '/chat' && <div key={pathname}>
             <RouteBoundary>
               <Suspense fallback={<LoadingState label="Loading page…" />}>
                 <Routes>
@@ -120,7 +145,7 @@ export default function App() {
             </RouteBoundary>
           </div>}
           {(chatVisited || pathname === '/chat') && (
-            <div hidden={pathname !== '/chat'} className={pathname === '/chat' && animateView ? 'view-enter' : undefined}>
+            <div hidden={pathname !== '/chat'}>
               <RouteBoundary>
                 <Suspense fallback={<LoadingState label="Loading conversation…" />}>
                   <Chat onToast={showToast} />

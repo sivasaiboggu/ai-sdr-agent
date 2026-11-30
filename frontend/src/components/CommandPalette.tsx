@@ -73,7 +73,6 @@ export default function CommandPalette({ open, onClose, onToggleTheme, dark }: {
         {filtered.length === 0 && <p className="p-4 text-muted" role="status">No commands match “{query}”.</p>}
         {filtered.map((action, index) => (
           <div key={action.id} role="presentation">
-            {filtered[index - 1]?.group !== action.group && <p className="eyebrow px-3 pt-3 pb-1">{action.group}</p>}
             <button type="button" tabIndex={-1} id={`command-option-${index}`} data-index={index}
               data-active={index === active} role="option" aria-selected={index === active} className="palette-option"
               onMouseEnter={() => setActive(index)} onMouseDown={(event) => event.preventDefault()} onClick={action.run}>
