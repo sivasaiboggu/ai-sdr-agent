@@ -33,7 +33,7 @@ export function ActivityChart({ data }: { data: ReturnType<typeof buildActivity>
 }
 
 export function ReplyBreakdown({ replies }: { replies: { classification: ReplyType }[] }) {
-  if (replies.length === 0) return <p className="p-5 text-sm text-muted">Classified replies will appear here.</p>
+  if (replies.length === 0) return <p className="p-5 text-sm text-muted">Replies will appear here.</p>
   return (
     <ul className="px-5 py-2">
       {(Object.keys(replyTypes) as ReplyType[]).map((key) => {

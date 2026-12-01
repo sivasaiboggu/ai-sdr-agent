@@ -96,12 +96,12 @@ export const SEED_REPLIES: ReplyItem[] = [
 ]
 
 export const AGENT_STEPS = [
-  { key: 'research', label: 'Research company', detail: 'Cite company sites, careers pages or LinkedIn' },
-  { key: 'people', label: 'Find verified people', detail: 'Apollo + LinkedIn, verified emails only' },
-  { key: 'writer', label: 'Write personalised mails', detail: 'Hook from real research, proof from your projects' },
-  { key: 'approval', label: 'Human approval', detail: 'Nothing sends without your YES' },
-  { key: 'sender', label: 'Send with 5-min gap', detail: 'Gmail, PDF resume attached' },
-  { key: 'tracker', label: 'Track replies', detail: 'Classify, follow up in 4–5 days' },
+  { key: 'research', label: 'Look up the company', detail: 'Read the company site, careers page and LinkedIn' },
+  { key: 'people', label: 'Find the people to write to', detail: 'Find people and check their email addresses' },
+  { key: 'writer', label: 'Write the letters', detail: 'Each letter uses what you found and your own work' },
+  { key: 'approval', label: 'You approve', detail: 'Nothing goes out until you say yes' },
+  { key: 'sender', label: 'Send the letters', detail: 'One at a time through Gmail, with your resume attached' },
+  { key: 'tracker', label: 'Watch for replies', detail: 'Sort the replies and follow up in a few days' },
 ] as const
 
 export type Board = {

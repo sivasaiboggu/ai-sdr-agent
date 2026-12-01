@@ -17,7 +17,7 @@ const chatMessage = z.string().check(z.trim(), z.minLength(1, 'Enter a message.'
 export default function Chat({ onToast }: { onToast: (message: string, tone?: ToastTone) => void }) {
   const location = useLocation()
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'agent', text: 'Which company should I research?' },
+    { role: 'agent', text: 'Which company should I look up?' },
   ])
   const [input, setInput] = useState('')
   const [error, setError] = useState('')
@@ -68,7 +68,7 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
     setRunFinished(Boolean(data.company || next.length))
     setApiStatus('online')
     invalidateLiveData()
-    onToast(next.length ? `${next.length} ${next.length === 1 ? 'draft' : 'drafts'} ready for review.` : 'Agent request finished.')
+    onToast(next.length ? `${next.length} ${next.length === 1 ? 'draft' : 'drafts'} ready for review.` : 'Finished.')
   }
 
   async function ask(text: string) {
@@ -108,7 +108,7 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
           serverError = event.detail
         }
       })
-      if (serverError || !streamDone) throw new Error(serverError || 'The connection closed before the agent finished.')
+      if (serverError || !streamDone) throw new Error(serverError || 'The connection closed before I finished.')
     } catch (error) {
       setStreaming(false)
       if (error instanceof StreamUnavailable) {
@@ -119,10 +119,10 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
           return
         } catch {
           setApiStatus('offline')
-          serverError = `Couldn’t reach the agent at ${API_BASE_LABEL}. Check the backend, then try again.`
+          serverError = `Couldn’t reach Outreach at ${API_BASE_LABEL}. Check the connection, then try again.`
         }
       }
-      const message = serverError || 'The connection closed before the agent confirmed the result. Check Draft mails before retrying.'
+      const message = serverError || 'The connection closed before I confirmed the result. Check Drafts before retrying.'
       invalidateLiveData()
       setInput((current) => current || request)
       if (!streamDone) setMessages((current) => [...current.slice(0, -1), {
@@ -143,11 +143,11 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
 
   return (
     <>
-      <PageHeader title="Agent chat" subtitle="Research companies and draft mail for verified contacts." />
+      <PageHeader title="Chat" subtitle="Give me a company name. I will find the people to write to and draft the letters." />
       {apiStatus === 'offline' && (
         <div className="mb-6"><Alert tone="error"><WifiOff size={16} /><span>
-          <strong>Backend offline.</strong>{' '}
-          {API_BASE_URL ? 'Check the API deployment and its allowed origins.' : <>Start the API with <code className="break-words">uvicorn backend.app.api:app --port 8000</code>.</>}
+          <strong>Not connected.</strong>{' '}
+          {API_BASE_URL ? 'Check that the API is running.' : <>Start the API with <code className="break-words">uvicorn backend.app.api:app --port 8000</code>.</>}
           {' '}You can still browse the draft examples.
         </span><Button className="notice-action" onClick={() => {
           setApiStatus('checking')
@@ -166,15 +166,15 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
             }}>
             {messages.map((message, index) => (
               <div key={index} className="message" data-role={message.role}>
-                <p className="message-author">{message.role === 'user' ? <User size={16} /> : <Bot size={16} />}{message.role === 'user' ? 'You' : 'Agent'}</p>
-                <p className="mt-1">{message.text || 'Researching…'}</p>
+                <p className="message-author">{message.role === 'user' ? <User size={16} /> : <Bot size={16} />}{message.role === 'user' ? 'You' : 'Outreach'}</p>
+                <p className="mt-1">{message.text || 'Looking it up…'}</p>
               </div>
             ))}
           </div>
           <form className="border-t border-rule p-4 sm:p-5" onSubmit={submit} noValidate>
             <label htmlFor="chat-message" className="control-label">Message</label>
             <div className="flex items-start gap-2">
-              <textarea id="chat-message" className="input min-h-11 resize-y" rows={2} value={input} placeholder="Research iion and draft mails"
+              <textarea id="chat-message" className="input min-h-11 resize-y" rows={2} value={input} placeholder="Look up iion and draft letters"
                 onChange={(event) => { setInput(event.target.value); setError('') }}
                 aria-invalid={Boolean(error)} aria-describedby={error ? 'chat-error' : undefined}
                 onKeyDown={(event) => {
@@ -186,13 +186,13 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
               <Button type="submit" variant="brand" disabled={busy}><Send size={16} /> Send</Button>
             </div>
             {error && <p className="field-error" id="chat-error" role="alert">{error}</p>}
-            {busy && <p className="mt-2 text-sm text-muted" role="status">Working on your request…</p>}
+            {busy && <p className="mt-2 text-sm text-muted" role="status">Working on it…</p>}
           </form>
         </section>
 
         <aside className="space-y-6" aria-label="Chat tools">
           <section className="panel chat-pipeline">
-            <CardHeader title="Outreach pipeline" action={runFinished && !busy ? <Button onClick={() => setRunFinished(false)}>Show research suggestions</Button> : undefined} />
+            <CardHeader title="Where things stand" action={runFinished && !busy ? <Button onClick={() => setRunFinished(false)}>Show suggestions</Button> : undefined} />
             <PipelineSteps compact steps={AGENT_STEPS.slice(0, 4)} stateFor={(key) => {
               const index = AGENT_STEPS.findIndex((stage) => stage.key === key)
               if (key === 'approval') return runFinished && drafts.length ? 'waiting' : 'queued'
@@ -202,10 +202,10 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
           </section>
           {!busy && !runFinished && (
             <section className="panel">
-              <CardHeader title="Research a company" />
+              <CardHeader title="Look up a company" />
               {suggestions.map((company) => (
-                <button type="button" key={company} className="board-button border-t border-rule" onClick={() => ask(`Research ${company} and draft mails`)}>
-                  <span>Research {company}</span>
+                <button type="button" key={company} className="board-button border-t border-rule" onClick={() => ask(`Look up ${company} and draft letters`)}>
+                  <span>Look up {company}</span>
                 </button>
               ))}
             </section>
@@ -220,8 +220,8 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
             </section>
           )}
           <section className="panel">
-            <CardHeader title="Drafts from this chat" action={<Link to={companyName ? `/drafts?company=${encodeURIComponent(companyName)}` : '/drafts'} className="text-link">Review drafts</Link>} />
-            {!drafts.length && <p className="p-5 text-sm text-muted">Drafts from your research will appear here.</p>}
+            <CardHeader title="Drafts from here" action={<Link to={companyName ? `/drafts?company=${encodeURIComponent(companyName)}` : '/drafts'} className="text-link">Review drafts</Link>} />
+            {!drafts.length && <p className="p-5 text-sm text-muted">Drafts from this chat will appear here.</p>}
             {drafts.map((draft) => (
               <article key={`${draft.company}-${draft.to}`} className="ledger-row p-4">
                 <p className="text-sm font-semibold">{draft.name}</p>

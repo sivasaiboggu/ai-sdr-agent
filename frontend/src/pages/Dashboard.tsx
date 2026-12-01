@@ -33,48 +33,48 @@ export default function Dashboard({ health }: { health: Health | null }) {
 
   return (
     <>
-      <PageHeader title="Overview" subtitle="Review drafts, track sends and check replies."
-        actions={(loading || draftCount > 0 || incomplete) && <ActionLink to="/chat" variant={loading || incomplete ? "brand" : "ghost"}><Plus size={16} /> Start a campaign</ActionLink>} />
+      <PageHeader title="Overview" subtitle="Review drafts, see what was sent and read the replies."
+        actions={(loading || draftCount > 0 || incomplete) && <ActionLink to="/chat" variant={loading || incomplete ? "brand" : "ghost"}><Plus size={16} /> Look up a company</ActionLink>} />
       {loading ? <LoadingState label="Loading your outreach records…" /> : incomplete ? <RecordsUnavailable>Some outreach records are unavailable.</RecordsUnavailable> : (
         <>
-          {!live && <DemoDataNotice what="campaigns, leads, drafts and replies" />}
+          {!live && <DemoDataNotice what="letter sets, people, drafts and replies" />}
           {live && health && !health.gmail_configured && (
-            <div className="mb-4"><Alert tone="warning"><span><strong>Gmail needs setup.</strong> Drafts stay available for review.</span></Alert></div>
+            <div className="mb-4"><Alert tone="warning"><span><strong>Gmail needs connecting.</strong> Drafts stay available for review.</span></Alert></div>
           )}
           <div className="overview-ledger">
             <div className="overview-primary">
               <section className="overview-action">
-                <h2>{draftCount ? `${draftCount} ${draftCount === 1 ? 'draft' : 'drafts'} to review` : companies.length ? 'Start a campaign' : 'Research your first company'}</h2>
-                <p>{draftCount ? 'Check the recipients and messages before approving.' : 'Give the agent a company name to start a campaign.'}</p>
+                <h2>{draftCount ? `${draftCount} ${draftCount === 1 ? 'draft' : 'drafts'} to review` : companies.length ? 'Look up a company' : 'Look up your first company'}</h2>
+                <p>{draftCount ? 'Check the recipients and messages before approving.' : 'Give me a company name and I will look it up.'}</p>
                 <ActionLink to={draftCount ? '/drafts' : '/chat'} variant="brand" className="mt-4">
-                  {draftCount ? 'Review drafts' : 'Start a campaign'}
+                  {draftCount ? 'Review drafts' : 'Look up a company'}
                 </ActionLink>
               </section>
               <dl className="summary-strip tabular" aria-label="Outreach totals">
                 {[
-                  ['Campaigns', companies.length],
-                  ['Verified leads', `${formatCount(verified)} / ${formatCount(people.length)}`],
-                  ['Mails sent', sent],
-                  ['Replies logged', replies.length],
+                  ['Letter sets', companies.length],
+                  ['Emails checked', `${formatCount(verified)} / ${formatCount(people.length)}`],
+                  ['Letters sent', sent],
+                  ['Replies', replies.length],
                 ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{typeof value === 'number' ? formatCount(value) : value}</dd></div>)}
               </dl>
               <section className="panel activity-sheet">
-                <CardHeader title="Outreach activity" subtitle="Last seven days" />
+                <CardHeader title="Letters and replies" subtitle="Last seven days" />
                 {live ? <ActivityChart data={activity} /> : (
-                  <div className="activity-empty"><h3>No send history in demo mode</h3></div>
+                  <div className="activity-empty"><h3>No letters sent yet in this demo</h3></div>
                 )}
               </section>
             </div>
             <section className="panel overview-pipeline">
-              <CardHeader title="Outreach pipeline" />
+              <CardHeader title="Where things stand" />
               <PipelineSteps steps={AGENT_STEPS} stateFor={(key) => steps[key] ?? 'queued'} />
             </section>
           </div>
 
           <div className="split overview-records">
             <section className="panel reply-sheet">
-              <CardHeader title="Latest replies" action={<Link to="/replies" className="text-link">View replies</Link>} />
-              {!replies.length && <p className="p-5 text-sm text-muted">No classified replies yet.</p>}
+              <CardHeader title="Latest replies" action={<Link to="/replies" className="text-link">See replies</Link>} />
+              {!replies.length && <p className="p-5 text-sm text-muted">No replies yet.</p>}
               {replies.slice(0, 3).map((reply) => (
                 <article key={reply.id} className="ledger-row px-5 py-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -86,7 +86,7 @@ export default function Dashboard({ health }: { health: Health | null }) {
               ))}
             </section>
             <section className="panel">
-              <CardHeader title="Reply breakdown" subtitle={replies.length ? `${interested} interested, ${bounces} ${bounces === 1 ? 'bounce' : 'bounces'}` : undefined} />
+              <CardHeader title="What the replies said" subtitle={replies.length ? `${interested} interested, ${bounces} ${bounces === 1 ? 'bounce' : 'bounces'}` : undefined} />
               <ReplyBreakdown replies={replies} />
             </section>
           </div>

@@ -35,8 +35,8 @@ export default function Drafts({ onToast, health }: {
   const selected = drafts.find((draft) => draftKey(draft) === selection) ?? drafts.find((draft) => draft.to === selectedTo) ?? drafts[0]
   const batch = selected ? pending.filter((draft) => sameCompany(draft.company, selected.company)) : []
   const sendMode = health?.gmail_send_enabled
-    ? health.gmail_configured ? 'Approval sends these drafts through Gmail.' : 'Gmail sending is on. Set up Gmail before approving.'
-    : health ? 'Gmail is in dry-run mode. Approval records the result.' : null
+    ? health.gmail_configured ? 'Approving sends these drafts through Gmail.' : 'Gmail sends mail. Connect Gmail before approving.'
+    : health ? 'Gmail is in test mode. Approving records the result, nothing sends.' : null
   const editing = edit && edit.id === selected?.id ? edit : null
 
   function select(draft: Draft) {
@@ -103,17 +103,17 @@ export default function Drafts({ onToast, health }: {
 
   return (
     <>
-      <PageHeader title="Draft mails" subtitle="Review each recipient and message before approving the company’s drafts."
-        actions={pending.length > 0 && <Badge tone="warning"><Clock size={15} /> Approval required</Badge>} />
+      <PageHeader title="Drafts" subtitle="Review each recipient and message before approving the company’s drafts."
+        actions={pending.length > 0 && <Badge tone="warning"><Clock size={15} /> Needs approval</Badge>} />
       {loading ? <LoadingState label="Loading draft mails…" /> : (
         <>
-          {!live && <DemoDataNotice what="draft mails" />}
+          {!live && <DemoDataNotice what="drafts" />}
           {company && <div className="mb-4 flex flex-wrap items-center gap-3 text-sm"><strong>{company}</strong><Link to="/drafts" className="text-link">Show all drafts</Link></div>}
           {live && !data?.campaigns ? (
             <RecordsUnavailable>The draft queue is unavailable.</RecordsUnavailable>
           ) : !selected ? (
-            <EmptyState icon={Mail} title="No drafts waiting" body="Ask the agent to research a company and write drafts for its verified contacts."
-              action={<ActionLink to="/chat" variant="brand">Start a campaign</ActionLink>} />
+            <EmptyState icon={Mail} title="No drafts waiting" body="Ask in chat to look up a company and write drafts for its people."
+              action={<ActionLink to="/chat" variant="brand">Look up a company</ActionLink>} />
           ) : (
             <div className="draft-layout">
               <section className="panel draft-index">
@@ -166,7 +166,7 @@ export default function Drafts({ onToast, health }: {
                   <>
                     <div className="letter-body"><p className="letter whitespace-pre-wrap">{selected.body}</p></div>
                     <footer className="approval-footer">
-                      <h3 className="font-semibold">Company approval</h3>
+                      <h3 className="font-semibold">Approve these drafts</h3>
                       {sendMode && <p className="mb-2 text-sm text-muted">{sendMode}</p>}
                       {approvalError && approvalError.company === selected.company && (
                         <p className="field-error mb-2" role="alert">{approvalError.message}</p>
@@ -188,7 +188,7 @@ export default function Drafts({ onToast, health }: {
                           </Button>
                         )}
                         <Button variant="brand" disabled={sending || !live || !selected.company || Boolean(health?.gmail_send_enabled && !health.gmail_configured)} onClick={() => approve(selected)}>
-                          <Send size={16} /> {sending ? 'Approving…' : 'Approve company drafts'}
+                          <Send size={16} /> {sending ? 'Approving…' : 'Approve these drafts'}
                         </Button>
                       </div>
                     </footer>

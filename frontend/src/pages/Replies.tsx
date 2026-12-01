@@ -18,13 +18,13 @@ export default function Replies() {
 
   return (
     <>
-      <PageHeader title="Replies" subtitle="Review classified replies and see how to follow up." />
-      {loading ? <LoadingState label="Loading replies…" /> : live && !data?.campaigns ? <RecordsUnavailable>Reply records are unavailable.</RecordsUnavailable> : (
+      <PageHeader title="Replies" subtitle="Read the replies and see what to do next." />
+      {loading ? <LoadingState label="Loading replies…" /> : live && !data?.campaigns ? <RecordsUnavailable>Replies are unavailable.</RecordsUnavailable> : (
         <>
           {!live && <DemoDataNotice what="replies" />}
           {company && <div className="mb-4 flex flex-wrap items-center gap-3"><strong>{company}</strong><Link className="text-link" to="/replies">All companies</Link></div>}
           {all.length === 0 ? (
-            <EmptyState icon={Inbox} title="No replies yet" body="Replies appear here after the tracker classifies them."
+            <EmptyState icon={Inbox} title="No replies yet" body="Replies appear here when someone writes back."
               action={<ActionLink to="/drafts">Review drafts</ActionLink>} />
           ) : (
             <div className="split">
@@ -37,10 +37,10 @@ export default function Replies() {
                       else next.delete('class')
                       setParams(next, { replace: true })
                     }}>
-                    <option value="">All classifications</option>
+                    <option value="">All replies</option>
                     {(Object.keys(replyTypes) as ReplyType[]).map((key) => <option key={key} value={key}>{replyTypes[key].label}</option>)}
                   </select>} />
-                {!replies.length && <p className="p-5 text-muted">No replies match this classification.</p>}
+                {!replies.length && <p className="p-5 text-muted">No replies match this filter.</p>}
                 {replies.map((reply) => {
                   const category = replyTypes[reply.classification]
                   return (
@@ -61,7 +61,7 @@ export default function Replies() {
                   )
                 })}
               </section>
-              <section className="panel"><CardHeader title="Reply breakdown" /><ReplyBreakdown replies={all} /></section>
+              <section className="panel"><CardHeader title="What the replies said" /><ReplyBreakdown replies={all} /></section>
             </div>
           )}
         </>

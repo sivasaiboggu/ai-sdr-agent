@@ -10,6 +10,7 @@
     background: var(--canvas);
     color: var(--ink);
     font: 1rem/var(--body-leading) var(--font-sans);
+    font-variant-numeric: tabular-nums;
     font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
   }
@@ -18,9 +19,13 @@
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   button, input, select, textarea { font: inherit; }
   button:enabled, select, summary { cursor: pointer; }
+  /* Mobile-native: no grey flash on tap, hover states stay pointer-only. */
+  a, button { -webkit-tap-highlight-color: transparent; }
   svg { flex-shrink: 0; stroke-width: 1.5; }
   :is(.button, .text-link, [aria-current="page"]) svg { stroke-width: 2; }
   :is(h1, h2, h3) { text-wrap: balance; min-width: 0; overflow-wrap: break-word; }
+  /* Body copy wraps pretty so a last line never strands one word. */
+  p { text-wrap: pretty; }
   button:active:not(:disabled) { transform: scale(.97); }
   button:focus-visible:active { transform: none; }
 }
@@ -38,7 +43,7 @@
   opacity: .05;
 }
 :root[data-theme="dark"] .app-shell::before { opacity: .03; }
-.app-shell { min-height: 100vh; --rail-width: 208px; }
+.app-shell { min-height: 100vh; min-height: 100dvh; --rail-width: 208px; }
 .app-main { min-width: 0; }
 .workspace { width: min(100%, 1320px); margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-16); }
 .workspace:focus-visible { outline-offset: -3px; }
@@ -191,6 +196,7 @@
 }
 .button--brand { background: var(--accent); color: var(--on-accent);  }
 .button--brand:hover { background: var(--accent-hover); }
+.button--brand:active:not(:disabled) { background: var(--accent-hover); }
 .button--primary { background: var(--inverse-paper); color: var(--inverse); }
 .button--primary:hover { text-decoration: underline; }
 .button--ghost { border-color: var(--edge); background: var(--paper); color: var(--ink); }
@@ -230,7 +236,7 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
   display: inline-flex;
   align-items: center;
   flex: none;
-  padding: 3px 8px;
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--accent);
   outline: 1px solid var(--accent);
   outline-offset: 2px;
@@ -243,6 +249,9 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
   text-transform: uppercase;
   white-space: nowrap;
   transform: rotate(-2deg);
+  /* Status changes fade through color, never jump: the tone classes below
+     only change color values, so this transition is the stamp fade. */
+  transition: color 160ms var(--ease-out), border-color 160ms var(--ease-out);
 }
 .stamp--success { border-color: var(--success); outline-color: var(--success); color: var(--success); }
 .stamp--warning { border-color: var(--warning); outline-color: var(--warning); color: var(--warning); }
@@ -261,6 +270,10 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 .initials--sm { width: 28px; height: 28px; }
 .initials--lg { width: 48px; height: 48px; }
 .skeleton { background: var(--inset); }
+.skeleton-rows { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5); }
+.skeleton-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 96px; align-items: center; gap: var(--space-3); }
+.skeleton-row .skeleton { height: 12px; }
+.skeleton-row .skeleton:first-child { width: 40px; height: 40px; }
 .pipeline {
   display: grid;
   gap: var(--space-2);
@@ -418,17 +431,23 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 
 .modal { margin-inline: auto; padding: 0; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-3); border: 1px solid var(--rule); }
 .modal--palette { width: min(560px, calc(100% - 32px)); max-width: none; margin-block: auto; border-radius: var(--radius-overlay); }
-.modal--palette[open] { animation: palette-in 160ms var(--ease-out); }
 .modal--drawer { inset: 0 0 0 auto; margin: 0; width: min(100%, 448px); max-width: none; height: 100%; max-height: none; }
-.modal--drawer[open] { animation: drawer-in 240ms var(--ease-out); }
+.modal--drawer[open] { animation: drawer-in 300ms var(--ease-out); }
 .palette-option { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--target); padding: var(--space-2) var(--space-3); border-left: 3px solid var(--transparent); text-align: left; }
 .palette-option[data-active="true"], .palette-option:hover { background: var(--inset); }
 .palette-option[data-active="true"] { border-left-color: var(--accent); }
-.toast { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; align-items: start; gap: var(--space-2); max-width: min(416px, calc(100% - 32px)); background: var(--paper); color: var(--ink); border: 1px solid var(--edge); padding: var(--space-3) var(--space-4); box-shadow: var(--shadow-2); animation: toast-in 200ms var(--ease-out); }
+.toast { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; align-items: start; gap: var(--space-2); max-width: min(416px, calc(100% - 32px)); background: var(--paper); color: var(--ink); border: 1px solid var(--edge); padding: var(--space-3) var(--space-4); box-shadow: var(--shadow-2); }
 .toast svg { margin-top: var(--space-1); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  /* Tiered reduced motion (accessible-animation): entrances keep a short
+     opacity fade so content does not teleport, with no movement at all. */
+  .letter-sheet, .reply-entry, .campaign-line, .activity-sheet, .notfound, .message, .modal--drawer[open] { animation: fade-only 150ms var(--ease-out) !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:active:not(:disabled) { transform: none; }
 }
 
 .activity-empty { display: grid; align-content: center; min-height: 164px; gap: var(--space-2); padding: var(--space-5); }
@@ -438,7 +457,7 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 
 .coverage-sheet { background: var(--inset); }
 .coverage-sheet .input { max-width: 28rem; }
-.source-sheet { border-top: 3px solid var(--accent); }
+.source-sheet { border-top: 3px solid var(--accent); border-radius: 0; }
 .campaign-index { display: grid; }
 .record-tabs { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-4); border-bottom: 1px solid var(--rule); }
 .record-tabs a { display: inline-flex; align-items: center; min-height: var(--target); padding: var(--space-1) var(--space-2); color: var(--muted); }
@@ -498,26 +517,27 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  button:active:not(:disabled) { transform: none; }
-}
-
-/* Wave 3 motion: every keyframe answers a state change (drawer opens, palette
-   opens, toast arrives, letter changes, bars arrive). Transform and opacity
-   only. The reduced-motion block above collapses them all to instant. */
+/* Wave 4 motion: every keyframe answers a state change (drawer opens, letter
+   changes, threads arrive, bars arrive, a message lands). Transform and
+   opacity only, explicit durations from the token scale (press 140ms,
+   standard 200ms, slow 320ms). The toast is animated by Framer Motion
+   (AnimatePresence, enter 200ms, exit 140ms) because CSS cannot animate an
+   unmount; the command palette has no entrance at all, it opens from the
+   keyboard. The reduced-motion block above turns entrances into short
+   opacity fades. */
 @keyframes drawer-in {
   from { transform: translateX(24px); opacity: 0; }
   to { transform: translateX(0); opacity: 1; }
 }
-@keyframes palette-in {
-  from { transform: scale(.98); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-@keyframes toast-in {
-  from { transform: translateY(8px); opacity: 0; }
+@keyframes letter-in {
+  from { transform: translateY(6px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
-@keyframes letter-in {
+@keyframes thread-in {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes message-in {
   from { transform: translateY(6px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
@@ -525,3 +545,14 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
   from { transform: scaleY(0); }
   to { transform: scaleY(1); }
 }
+@keyframes fade-only {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Letter threads arrive together when they load: one shared entrance for the
+   list, no per-item delay. */
+.reply-entry, .campaign-line { animation: thread-in 200ms var(--ease-out) both; }
+.activity-sheet, .notfound { animation: thread-in 200ms var(--ease-out) both; }
+.message { animation: message-in 200ms var(--ease-out) both; }
+.coverage-result { animation: thread-in 200ms var(--ease-out) both; }

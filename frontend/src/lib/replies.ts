@@ -3,9 +3,9 @@ import { SEED_REPLIES, type CampaignsResponse, type ReplyItem } from './data'
 export const replyTypes = {
   interested: { label: 'Interested', next: 'Reply and suggest a time to talk.', tone: 'success' },
   'not-now': { label: 'Not now', next: 'Follow up in three to four weeks.', tone: 'warning' },
-  bounce: { label: 'Bounce', next: 'Keep this address out of future outreach.', tone: 'danger' },
+  bounce: { label: 'Bounce', next: 'Do not write to this address again.', tone: 'danger' },
   'out-of-office': { label: 'Out of office', next: 'Follow up after the recipient returns.', tone: 'info' },
-  other: { label: 'Other', next: 'Read the thread before deciding whether to follow up.', tone: 'muted' },
+  other: { label: 'Other', next: 'Read the reply before deciding whether to follow up.', tone: 'muted' },
 } as const
 
 export type ReplyType = keyof typeof replyTypes

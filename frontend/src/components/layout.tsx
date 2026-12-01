@@ -22,11 +22,11 @@ export function useBackendHealth() {
 export const NAV = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
   { to: '/discover', label: 'Discover', icon: Compass },
-  { to: '/campaigns', label: 'Campaigns', icon: Building2 },
-  { to: '/leads', label: 'Leads', icon: Users },
-  { to: '/drafts', label: 'Draft mails', icon: Mail },
+  { to: '/campaigns', label: 'Letter sets', icon: Building2 },
+  { to: '/leads', label: 'People', icon: Users },
+  { to: '/drafts', label: 'Drafts', icon: Mail },
   { to: '/replies', label: 'Replies', icon: Reply },
-  { to: '/chat', label: 'Agent chat', icon: MessageSquare },
+  { to: '/chat', label: 'Chat', icon: MessageSquare },
 ]
 
 export function LedgerMark() {
@@ -46,7 +46,7 @@ function Navigation({ onClose }: { onClose?: () => void }) {
     <>
       <div className="sidebar-masthead">
         <Link className="identity" to="/" onClick={onClose}>
-          <LedgerMark /><span>SDR Agent</span>
+          <LedgerMark /><span>Outreach</span>
         </Link>
         {onClose && <button className="sidebar-close" type="button" onClick={onClose} aria-label="Close menu"><X size={20} /></button>}
       </div>
@@ -58,7 +58,7 @@ function Navigation({ onClose }: { onClose?: () => void }) {
         ))}
         {campaigns.length > 0 && (
           <div className="sidebar-campaigns">
-            <h2 className="nav-group-title">Company records</h2>
+            <h2 className="nav-group-title">Companies</h2>
             {campaigns.map((c) => (
               <Link key={c.name} to={`/campaigns?company=${encodeURIComponent(c.name)}`} onClick={onClose}>
                 <span>{c.name}</span><span className="tabular" aria-label={`${c.leads} leads`}>{c.leads}</span>
@@ -70,7 +70,7 @@ function Navigation({ onClose }: { onClose?: () => void }) {
       <div className="sidebar-footer">
         <div className="sidebar-channel">
           <MessageCircle size={17} aria-hidden="true" />
-          <div><strong>WhatsApp bot</strong><p>Reply YES to approve drafts.</p></div>
+          <div><strong>WhatsApp</strong><p>Reply YES to approve drafts.</p></div>
         </div>
         <div className="sidebar-profile">
           <Avatar name="Sivasai Boggu" size="sm" />
@@ -130,8 +130,8 @@ export function Topbar({ dark, onToggleTheme, menuOpen, onOpenSidebar, onOpenPal
   }, [onOpenPalette])
 
   const liveSending = health?.gmail_configured && health.gmail_send_enabled
-  const backendLabel = health === undefined ? 'Checking backend' : health ? 'Backend online' : 'Demo mode'
-  const gmail = health && (liveSending ? 'Gmail sending on' : health.gmail_configured ? 'Gmail dry run' : 'Gmail not set up')
+  const backendLabel = health === undefined ? 'Checking connection' : health ? 'Connected' : 'Demo data'
+  const gmail = health && (liveSending ? 'Gmail sends mail' : health.gmail_configured ? 'Gmail test mode' : 'Gmail not connected')
 
   return (
     <header className="topbar">

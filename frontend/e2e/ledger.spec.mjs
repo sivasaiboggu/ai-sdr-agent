@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 
 const screens = [
-  ['/', 'Overview'], ['/discover', 'Discover'], ['/campaigns', 'Campaigns'],
-  ['/leads', 'Leads'], ['/drafts', 'Draft mails'], ['/replies', 'Replies'],
-  ['/chat', 'Agent chat'], ['/missing', 'Page not found'],
+  ['/', 'Overview'], ['/discover', 'Discover'], ['/campaigns', 'Letter sets'],
+  ['/leads', 'Who to write to'], ['/drafts', 'Drafts'], ['/replies', 'Replies'],
+  ['/chat', 'Chat'], ['/missing', 'Page not found'],
 ]
 
 // 90s: the loop visits 8 screens at 2 widths in 2 themes (32 page loads),
@@ -35,11 +35,11 @@ test('keyboard opens the palette and lead record, then restores focus', async ({
   await page.getByRole('button', { name: 'Commands' }).focus()
   await page.keyboard.press('Control+k')
   await expect(page.getByRole('combobox', { name: 'Search commands' })).toBeFocused()
-  await page.keyboard.type('leads')
+  await page.keyboard.type('people')
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('heading', { level: 1, name: 'Leads' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Who to write to' })).toBeVisible()
   await page.keyboard.press('/')
-  await expect(page.getByRole('searchbox', { name: 'Search leads' })).toBeFocused()
+  await expect(page.getByRole('searchbox', { name: 'Search people' })).toBeFocused()
   await page.keyboard.type('Sanjaya')
   const lead = page.getByRole('button', { name: 'Sanjaya Molligoda' })
   await lead.focus()
@@ -69,9 +69,9 @@ test('mobile menu, board selection, validation and coverage handoff', async ({ p
   await expect(page.getByRole('link', { name: 'Open HiringCafe' })).toBeVisible()
   await page.getByRole('textbox', { name: 'Company name' }).fill('Example Industry')
   await page.getByRole('button', { name: 'Check coverage' }).click()
-  await page.getByRole('button', { name: 'Research in Agent chat' }).click()
+  await page.getByRole('button', { name: 'Look up in chat' }).click()
   await expect(page.getByRole('log').getByText('Research finished.')).toBeVisible()
-  expect(messages).toEqual(['Research Example Industry and draft mails'])
+  expect(messages).toEqual(['Look up Example Industry and draft letters'])
 })
 
 test('company approval refreshes live records and the tracker shows live replies', async ({ page }) => {
@@ -103,7 +103,7 @@ test('company approval refreshes live records and the tracker shows live replies
   })
   await page.goto('/#/drafts')
   await expect(page.getByRole('heading', { name: 'An introduction' })).toBeVisible()
-  const approve = page.getByRole('button', { name: 'Approve company drafts' })
+  const approve = page.getByRole('button', { name: 'Approve these drafts' })
   await approve.click()
   await expect(page.getByRole('alert')).toHaveText('Approval is blocked for this company.')
   await expect(approve).toBeEnabled()
@@ -146,7 +146,7 @@ test('edits a saved draft and approves the current recipient versions', async ({
   await expect(page.getByRole('heading', { name: 'Reviewed copy' })).toBeVisible()
   await page.getByText('2 recipients at Northstar Robotics').click()
   await expect(page.getByRole('listitem').filter({ hasText: 'Nora Patel' }).getByText('nora@example.com', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Approve company drafts' }).click()
+  await page.getByRole('button', { name: 'Approve these drafts' }).click()
   await expect(page.getByRole('heading', { name: 'No drafts waiting' })).toBeVisible()
   await expect(page.getByRole('status').getByText(/2 recorded as dry runs/)).toBeVisible()
 })
@@ -162,17 +162,17 @@ test('an interrupted chat stream keeps the request and does not start another ru
     if (path === '/api/chat') fallbacks += 1
     return route.fulfill({ status: 503 })
   })
-  const message = 'Research Northstar Robotics and draft mails'
+  const message = 'Look up Northstar Robotics and draft letters'
   await page.goto('/#/chat')
   const input = page.getByRole('textbox', { name: 'Message' })
   await input.fill(message)
   await page.getByRole('button', { name: 'Send', exact: true }).click()
-  await expect(page.getByRole('log').getByText(/connection closed before the agent confirmed/)).toBeVisible()
+  await expect(page.getByRole('log').getByText(/connection closed before I confirmed/)).toBeVisible()
   await expect(input).toHaveValue(message)
   expect(fallbacks).toBe(0)
   const nav = page.getByRole('navigation', { name: 'Workspace' })
   await nav.getByRole('link', { name: 'Overview', exact: true }).click()
-  await nav.getByRole('link', { name: 'Agent chat', exact: true }).click()
+  await nav.getByRole('link', { name: 'Chat', exact: true }).click()
   await expect(page.getByRole('log').getByText(message, { exact: true })).toBeVisible()
   await expect(input).toHaveValue(message)
 })
@@ -180,17 +180,17 @@ test('an interrupted chat stream keeps the request and does not start another ru
 test('lead verification and sorting respect company scope and survive reload', async ({ page }) => {
   await page.route('**/api/**', (route) => route.fulfill({ status: 503 }))
   await page.goto('/#/leads?company=iion')
-  await page.getByRole('button', { name: 'Verified 4', exact: true }).click()
-  await page.getByRole('combobox', { name: 'Sort leads' }).selectOption('name')
+  await page.getByRole('button', { name: 'Email checked 4', exact: true }).click()
+  await page.getByRole('combobox', { name: 'Sort people' }).selectOption('name')
   await expect(page.getByRole('table').getByRole('row').nth(1)).toContainText('Giuseppe Martoriello')
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Verified 4', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('combobox', { name: 'Sort leads' })).toHaveValue('name')
+  await expect(page.getByRole('button', { name: 'Email checked 4', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('combobox', { name: 'Sort people' })).toHaveValue('name')
   await expect(page.getByRole('table').getByRole('row')).toHaveCount(5)
-  await page.getByRole('searchbox', { name: 'Search leads' }).fill('Sanjaya')
+  await page.getByRole('searchbox', { name: 'Search people' }).fill('Sanjaya')
   await expect(page).toHaveURL(/[?&]q=Sanjaya/)
   await page.reload()
-  await expect(page.getByRole('searchbox', { name: 'Search leads' })).toHaveValue('Sanjaya')
+  await expect(page.getByRole('searchbox', { name: 'Search people' })).toHaveValue('Sanjaya')
   await expect(page.getByRole('table').getByRole('row')).toHaveCount(2)
 })
 
@@ -206,10 +206,10 @@ test('a research command opens Chat and runs the selected company once', async (
   })
   await page.goto('/')
   await page.getByRole('button', { name: 'Commands' }).click()
-  await page.getByRole('combobox', { name: 'Search commands' }).fill('Research iion')
+  await page.getByRole('combobox', { name: 'Search commands' }).fill('Look up iion')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('log').getByText('Research saved.')).toBeVisible()
-  expect(requests).toEqual(['Research iion and draft mails'])
+  expect(requests).toEqual(['Look up iion and draft letters'])
 })
 
 test('reports partial outages and refreshes the affected records', async ({ page }) => {
@@ -221,11 +221,11 @@ test('reports partial outages and refreshes the affected records', async ({ page
     return route.fulfill({ status: 503 })
   })
   await page.goto('/#/leads')
-  await expect(page.getByRole('alert')).toContainText('Lead records are unavailable.')
-  await expect(page.getByText('No leads yet')).toHaveCount(0)
+  await expect(page.getByRole('alert')).toContainText('People records are unavailable.')
+  await expect(page.getByText('No people yet')).toHaveCount(0)
   peopleAvailable = true
   await page.getByRole('button', { name: 'Reload records' }).click()
-  await expect(page.getByRole('heading', { name: 'No leads yet' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'No people yet' })).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
@@ -252,6 +252,6 @@ test('labels loading before showing demo records and supports retry', async ({ p
   await expect(page.getByRole('note')).toContainText('Demo data.')
   online = true
   await page.getByRole('button', { name: 'Retry connection' }).click()
-  await expect(page.getByRole('heading', { name: 'Research your first company' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Look up your first company' })).toBeVisible()
   await expect(page.getByRole('note')).toHaveCount(0)
 })

@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { CircleCheck, Search } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Avatar, Badge, DemoDataNotice, EmptyState, LoadingState, PageHeader, RecordsUnavailable } from '../components/ui'
+import { Avatar, Badge, DemoDataNotice, EmptyState, PageHeader, RecordsUnavailable, SkeletonRows } from '../components/ui'
 import LeadDrawer from '../components/LeadDrawer'
 import { isPendingMail, sameCompany, SEED_DRAFTS, SEED_PEOPLE, useLiveData, type Person } from '../lib/data'
 import type { ToastTone } from '../App'
 
-const filters = { all: 'All leads', verified: 'Verified', unverified: 'Unverified' } as const
+const filters = { all: 'Everyone', verified: 'Email checked', unverified: 'Email not checked' } as const
 type Filter = keyof typeof filters
 
 export default function Leads({ query, onToast }: { query: string; onToast: (msg: string, tone?: ToastTone) => void }) {
@@ -35,6 +35,8 @@ export default function Leads({ query, onToast }: { query: string; onToast: (msg
   const rowRefs = useRef(new Map<string, HTMLTableRowElement>())
   const rowTops = useRef(new Map<string, number>())
   useLayoutEffect(() => {
+    // Reduced motion: rows appear in place, no FLIP move.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const timers: number[] = []
     rowRefs.current.forEach((el, key) => {
       const now = el.getBoundingClientRect().top
@@ -64,10 +66,10 @@ export default function Leads({ query, onToast }: { query: string; onToast: (msg
 
   return (
     <>
-      <PageHeader title="Leads" subtitle="Find contacts and check their email verification." />
-      {loading ? <LoadingState label="Loading leads…" /> : live && !data?.people ? <RecordsUnavailable>Lead records are unavailable.</RecordsUnavailable> : (
+      <PageHeader title="Who to write to" subtitle="Find the people at a company and check their email addresses." />
+      {loading ? <div className="panel lead-register"><SkeletonRows rows={6} /><p className="sr-only" role="status">Loading leads…</p></div> : live && !data?.people ? <RecordsUnavailable>People records are unavailable.</RecordsUnavailable> : (
         <>
-          {!live && <DemoDataNotice what="leads" />}
+          {!live && <DemoDataNotice what="people" />}
           <div className="panel lead-register">
             <div className="filter-bar" aria-label="Lead filters">
               {(Object.keys(filters) as Filter[]).map((value) => (
@@ -80,21 +82,21 @@ export default function Leads({ query, onToast }: { query: string; onToast: (msg
                 <option value="">All companies</option>
                 {companies.map((c) => <option key={c}>{c}</option>)}
               </select>
-              <select value={sort} className="input sort-select" aria-label="Sort leads"
+              <select value={sort} className="input sort-select" aria-label="Sort people"
                 onChange={(event) => setFilter('sort', event.target.value === 'score' ? '' : event.target.value)}>
-                <option value="score">Highest score</option>
-                <option value="name">Name A–Z</option>
+                <option value="score">Highest fit</option>
+                <option value="name">Name A to Z</option>
               </select>
             </div>
             {list.length === 0 ? (
-              <EmptyState inline icon={Search} title={allPeople.length ? "No matching leads" : "No leads yet"}
-                body={allPeople.length ? "Clear the search or change a filter." : "Research a company to find contacts."}
-                action={!allPeople.length && <Link to="/chat" className="text-link">Start a campaign</Link>} />
+              <EmptyState inline icon={Search} title={allPeople.length ? "No matching people" : "No people yet"}
+                body={allPeople.length ? "Clear the search or change a filter." : "Look up a company to find people."}
+                action={!allPeople.length && <Link to="/chat" className="text-link">Look up a company</Link>} />
             ) : (
               <table className="lead-table" role="table">
                 <caption className="sr-only">{list.length} matching leads</caption>
                 <thead role="rowgroup"><tr role="row">
-                  {['Person', 'Company', 'Email', 'Score', 'Status'].map((label) => <th key={label} scope="col" role="columnheader">{label}</th>)}
+                  {['Person', 'Company', 'Email', 'Fit', 'Status'].map((label) => <th key={label} scope="col" role="columnheader">{label}</th>)}
                 </tr></thead>
                 <tbody role="rowgroup">
                   {list.map((p) => (
@@ -114,15 +116,15 @@ export default function Leads({ query, onToast }: { query: string; onToast: (msg
                         </div>
                       </td>
                       <td role="cell" className="text-sm"><span aria-hidden="true" className="lead-field-label md:hidden">Company</span>{p.company}</td>
-                      <td role="cell" className="break-all font-mono text-xs text-muted"><span aria-hidden="true" className="lead-field-label md:hidden">Email</span>{p.email || 'No verified email'}</td>
+                      <td role="cell" className="break-all text-xs text-muted"><span aria-hidden="true" className="lead-field-label md:hidden">Email</span>{p.email || 'No email on file'}</td>
                       <td role="cell">
                         <div className="score-line">
                           <span aria-hidden="true" className="lead-field-label md:hidden">Score</span>
-                          <meter min={0} max={100} value={p.score} aria-label="Lead score" />
+                          <meter min={0} max={100} value={p.score} aria-label="Fit score" />
                           <span className="tabular text-sm font-semibold" aria-hidden="true">{p.score}</span>
                         </div>
                       </td>
-                      <td role="cell"><Badge tone={p.verified ? 'verified' : 'muted'}>{p.verified && <CircleCheck size={15} />}{p.verified ? 'Verified' : 'Unverified'}</Badge></td>
+                      <td role="cell"><Badge tone={p.verified ? 'verified' : 'muted'}>{p.verified && <CircleCheck size={15} />}{p.verified ? 'Email checked' : 'Not checked'}</Badge></td>
                     </tr>
                   ))}
                 </tbody>

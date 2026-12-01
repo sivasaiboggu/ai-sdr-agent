@@ -40,8 +40,8 @@ export default function CommandPalette({ open, onClose, onToggleTheme, dark }: {
   const actions: PaletteAction[] = [
     ...NAV.map(({ to, label, icon }) => ({ id: to, label, group: 'Go to', icon, run: () => go(to) })),
     ...['iion', 'Alchemyst AI', 'Discover Dollar', 'Drivetrain'].map((company) => ({
-      id: company, label: `Research ${company} and draft mails`, group: 'Research', icon: Compass,
-      run: () => go('/chat', `Research ${company} and draft mails`),
+      id: company, label: `Look up ${company} and draft letters`, group: 'Look up', icon: Compass,
+      run: () => go('/chat', `Look up ${company} and draft letters`),
     })),
     { id: 'theme', label: dark ? 'Switch to light theme' : 'Switch to dark theme', group: 'Appearance',
       icon: dark ? Sun : Moon, run: () => { onToggleTheme(); onClose() } },

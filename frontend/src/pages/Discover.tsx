@@ -59,15 +59,15 @@ export default function Discover() {
   }
 
   function research(name: string) {
-    navigate('/chat', { state: { message: `Research ${name} and draft mails` } })
+    navigate('/chat', { state: { message: `Look up ${name} and draft letters` } })
   }
 
   return (
     <>
-      <PageHeader title="Discover" subtitle="Check past outreach and browse job boards." />
+      <PageHeader title="Discover" subtitle="See who you have already written to, and browse job boards." />
       <section className="panel coverage-sheet mb-6">
         <div className="p-5 sm:p-6">
-          <h2 className="section-title">Check company coverage</h2>
+          <h2 className="section-title">Check a company</h2>
           <form className="mt-4 max-w-2xl" onSubmit={checkCompany} noValidate>
             <label className="control-label" htmlFor="company-name">Company name</label>
             <div className="flex flex-wrap gap-2 sm:flex-nowrap">
@@ -78,18 +78,18 @@ export default function Discover() {
             </div>
             {error && <p id="company-error" className="field-error" role="alert">{error}</p>}
           </form>
-          {coverage === undefined && <p className="mt-3 text-sm text-muted" role="status">Loading coverage…</p>}
-          {coverage === null && <div className="mt-3"><Alert tone="error"><span>Live coverage is unavailable. Checks use demo records.</span><Button className="notice-action" onClick={reload}>Reload records</Button></Alert></div>}
+          {coverage === undefined && <p className="mt-3 text-sm text-muted" role="status">Checking your records…</p>}
+          {coverage === null && <div className="mt-3"><Alert tone="error"><span>Your records are unavailable. Checks use sample records.</span><Button className="notice-action" onClick={reload}>Reload records</Button></Alert></div>}
           {checked && (
-            <div className="mt-4">
-              {checked.kind === 'blocked' && <Alert tone="error"><Ban size={16} /><span><strong>{checked.name} appears on the do-not-mail list.</strong> Choose another contact route.</span></Alert>}
+            <div className="coverage-result mt-4" key={checked.name}>
+              {checked.kind === 'blocked' && <Alert tone="error"><Ban size={16} /><span><strong>{checked.name} is on the do-not-write list.</strong> Pick another person to write to.</span></Alert>}
               {checked.kind === 'covered' && found && (
-                <Alert tone="warning"><span><strong>{found.name} is in your outreach records.</strong> {found.demo ? 'Demo record' : found.status}{found.sent ? `, ${found.sent} sent` : ''}. <Link className="text-link" to={`/campaigns?company=${encodeURIComponent(found.name)}`}>View campaigns</Link></span></Alert>
+                <Alert tone="warning"><span><strong>{found.name} is already in your records.</strong> {found.demo ? 'Sample record' : found.status}{found.sent ? `, ${found.sent} sent` : ''}. <Link className="text-link" to={`/campaigns?company=${encodeURIComponent(found.name)}`}>See the letter set</Link></span></Alert>
               )}
               {checked.kind === 'new' && (
                 <>
-                  <Alert><span><strong>{checked.name}</strong> was absent from {coverage ? 'current coverage' : 'the demo records'}.</span></Alert>
-                  <Button className="mt-3" onClick={() => research(checked.name)}>Research in Agent chat </Button>
+                  <Alert><span><strong>{checked.name}</strong> is not in {coverage ? 'your records' : 'the sample records'} yet.</span></Alert>
+                  <Button className="mt-3" onClick={() => research(checked.name)}>Look up in chat</Button>
                 </>
               )}
             </div>
@@ -98,14 +98,14 @@ export default function Discover() {
       </section>
       <dl className="summary-strip summary-strip--three tabular" aria-label="Coverage totals">
         <div><dt>Job boards</dt><dd>{sources ? boards.length : '…'}</dd></div>
-        <div><dt>Companies covered</dt><dd>{coverage === undefined ? '…' : covered.size}</dd></div>
-        <div><dt>Live sends recorded</dt><dd>{coverage ? coverage.companies.reduce((sum, c) => sum + c.sent, 0) : coverage === undefined ? '…' : 'Unavailable'}</dd></div>
+        <div><dt>Companies in your records</dt><dd>{coverage === undefined ? '…' : covered.size}</dd></div>
+        <div><dt>Letters sent</dt><dd>{coverage ? coverage.companies.reduce((sum, c) => sum + c.sent, 0) : coverage === undefined ? '…' : 'Unavailable'}</dd></div>
       </dl>
 
       {!sources ? <LoadingState label="Loading job boards…" /> : (
         <div className="split discovery-layout">
           <section className="panel">
-            <CardHeader title="Job boards" subtitle={sources.live ? undefined : 'Cached board list. Sign-in details may have changed.'}
+            <CardHeader title="Job boards" subtitle={sources.live ? undefined : 'Saved board list. Sign-in details may have changed.'}
               action={!sources.live && coverage !== null ? <Button onClick={reload}>Reload boards</Button> : undefined} />
             {!boards.length && <p className="p-5 text-muted">No boards are listed.</p>}
             {boards.map((board) => (
@@ -131,7 +131,7 @@ export default function Discover() {
 
       {Boolean(coverage?.do_not_mail.length) && (
         <section className="panel mt-6">
-          <CardHeader title="Do not mail" subtitle="Addresses flagged by the reply tracker." />
+          <CardHeader title="Do not write to" subtitle="Addresses that asked us to stop writing." />
           <ul>{coverage?.do_not_mail.map((entry) => (
             <li key={entry.email} className="ledger-row px-5 py-3"><span className="break-all font-mono text-xs">{entry.email}</span><p className="text-sm text-muted">{entry.reason}</p></li>
           ))}</ul>

@@ -1,5 +1,6 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Route, Routes, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
+import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion'
 import { AlertTriangle, CheckCircle2, Info } from 'lucide-react'
 import { NAV, Sidebar, Topbar, useBackendHealth } from './components/layout'
 import { ActionLink, Button, LoadingState, PageHeader } from './components/ui'
@@ -17,6 +18,19 @@ const Chat = lazy(() => import('./pages/Chat'))
 export type ToastTone = 'success' | 'error' | 'info'
 
 const toastIcons = { success: CheckCircle2, error: AlertTriangle, info: Info }
+
+// Toast motion (framer-motion-variants): one shared ease curve, enter 200ms,
+// exit 140ms, exits faster than entrances. Reduced motion gets opacity only.
+const toastVariants: Variants = {
+  hidden: { opacity: 0, y: 8 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.2, ease: [0.23, 1, 0.32, 1] } },
+  exit: { opacity: 0, y: 8, transition: { duration: 0.14, ease: [0.3, 0, 1, 1] } },
+}
+const toastVariantsReduced: Variants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.15 } },
+  exit: { opacity: 0, transition: { duration: 0.15 } },
+}
 
 class RouteBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false }
@@ -95,7 +109,7 @@ export default function App() {
   useEffect(() => () => window.clearTimeout(toastTimer.current), [])
 
   useEffect(() => {
-    document.title = `${NAV.find((item) => item.to === pathname)?.label ?? 'Page not found'} | SDR Agent`
+    document.title = `${NAV.find((item) => item.to === pathname)?.label ?? 'Page not found'} | Outreach`
     if (previousPath.current === pathname) return
     previousPath.current = pathname
     window.scrollTo({ top: 0 })
@@ -115,6 +129,7 @@ export default function App() {
   }, [])
 
   const ToastIcon = toast ? toastIcons[toast.tone] : Info
+  const reduceMotion = useReducedMotion()
 
   return (
     <div className="app-shell">
@@ -155,12 +170,16 @@ export default function App() {
           )}
         </main>
       </div>
-      {toast && (
-        <div className="toast" role={toast.tone === 'error' ? 'alert' : 'status'}>
-          <ToastIcon size={16} className={`tone-${toast.tone === 'error' ? 'danger' : toast.tone}`} aria-hidden="true" />
-          <p>{toast.msg}</p>
-        </div>
-      )}
+      <AnimatePresence>
+        {toast && (
+          <motion.div className="toast" role={toast.tone === 'error' ? 'alert' : 'status'}
+            variants={reduceMotion ? toastVariantsReduced : toastVariants}
+            initial="hidden" animate="visible" exit="exit">
+            <ToastIcon size={16} className={`tone-${toast.tone === 'error' ? 'danger' : toast.tone}`} aria-hidden="true" />
+            <p>{toast.msg}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

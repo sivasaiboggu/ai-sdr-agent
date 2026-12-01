@@ -6,12 +6,12 @@ import type { ToastTone } from '../App'
 
 export function roleTier(title: string): string {
   const t = (title || '').toLowerCase()
-  if (t.includes('founder') || t.includes('ceo')) return 'Founder or CEO with the highest outreach priority'
-  if (t.includes('cto') || t.includes('cpo') || t.includes('chief technology') || t.includes('chief product')) return 'C-level technical decision-maker'
-  if (t.includes('coo') || t.includes('cfo') || t.includes('chief')) return 'C-level decision-maker'
-  if (t.includes('talent') || t.includes('people') || t.includes('hr') || t.includes('hiring') || t.includes('recruit')) return 'Hiring lead who manages the process'
-  if (t.includes('vp') || t.includes('vice president') || t.includes('director') || t.includes('head of')) return 'Senior decision-maker'
-  return 'Contact at the company'
+  if (t.includes('founder') || t.includes('ceo')) return 'Founder or CEO, write to them first'
+  if (t.includes('cto') || t.includes('cpo') || t.includes('chief technology') || t.includes('chief product')) return 'Technical lead at the top'
+  if (t.includes('coo') || t.includes('cfo') || t.includes('chief')) return 'Senior lead at the top'
+  if (t.includes('talent') || t.includes('people') || t.includes('hr') || t.includes('hiring') || t.includes('recruit')) return 'Runs hiring for this role'
+  if (t.includes('vp') || t.includes('vice president') || t.includes('director') || t.includes('head of')) return 'Senior lead'
+  return 'Works at the company'
 }
 
 export default function LeadDrawer({ person, draft, peers, onClose, onSelect, onToast }: {
@@ -57,14 +57,14 @@ export default function LeadDrawer({ person, draft, peers, onClose, onSelect, on
           <div className="space-y-6 p-5">
             <section className="pt-4">
               <h3 className="section-title">Contact</h3>
-              <Stamp className="mt-2" tone={person.verified ? 'success' : 'muted'}>{person.verified ? 'Verified email' : 'Unverified'}</Stamp>
+              <Stamp className="mt-2" tone={person.verified ? 'success' : 'muted'}>{person.verified ? 'Email checked' : 'Not checked'}</Stamp>
               {person.email ? (
                 <div className="mt-3 flex flex-wrap items-center gap-2 border-y border-rule py-3">
                   <Mail size={16} className="text-muted" />
                   <span className="flex-1 break-all font-mono text-xs">{person.email}</span>
                   <Button onClick={() => copyEmail(person.email)}><Copy size={15} /> Copy email</Button>
                 </div>
-              ) : <p className="mt-2 text-sm text-muted">No verified email on file.</p>}
+              ) : <p className="mt-2 text-sm text-muted">No email on file.</p>}
               {person.linkedin && (
                 <a className="text-link mt-3" href={`https://www.linkedin.com/in/${encodeURIComponent(person.linkedin)}/`} target="_blank" rel="noreferrer">
                   <Linkedin size={16} /> LinkedIn profile <ExternalLink size={14} />
@@ -72,15 +72,15 @@ export default function LeadDrawer({ person, draft, peers, onClose, onSelect, on
               )}
             </section>
             <section className="border-t border-rule pt-4">
-              <h3 className="section-title">Lead score</h3>
+              <h3 className="section-title">How good a fit</h3>
               <div className="score-line mt-3">
-                <meter min={0} max={100} value={person.score} aria-label="Lead score" />
+                <meter min={0} max={100} value={person.score} aria-label="Fit score" />
                 <span className="font-semibold tabular" aria-hidden="true">{person.score}</span>
               </div>
               <p className="mt-2 text-sm text-muted">{roleTier(person.title)}</p>
             </section>
             <section className="border-t border-rule pt-4">
-              <h3 className="section-title">Draft mail</h3>
+              <h3 className="section-title">Draft</h3>
               {draft ? (
                 <div className="mt-3">
                   <p className="font-semibold">{draft.subject}</p>
@@ -91,7 +91,7 @@ export default function LeadDrawer({ person, draft, peers, onClose, onSelect, on
             </section>
             {peers.length > 0 && (
               <section className="border-t border-rule pt-4">
-                <h3 className="section-title">Other leads at {person.company}</h3>
+                <h3 className="section-title">Other people at {person.company}</h3>
                 <ul className="mt-2">
                   {peers.map((peer) => (
                     <li key={peer.email || peer.name} className="ledger-row py-2">

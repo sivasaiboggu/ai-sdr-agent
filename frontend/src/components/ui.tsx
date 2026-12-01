@@ -61,6 +61,18 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={cn('skeleton', className)} aria-hidden="true" />
 }
 
+export function SkeletonRows({ rows = 5 }: { rows?: number }) {
+  return (
+    <div className="skeleton-rows" role="status" aria-label="Loading rows">
+      {Array.from({ length: rows }, (_, index) => (
+        <div className="skeleton-row" key={index} aria-hidden="true">
+          <span className="skeleton" /><span className="skeleton" /><span className="skeleton" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function LoadingState({ label }: { label: string }) {
   return (
     <div className="panel p-6" role="status">
@@ -92,7 +104,7 @@ export function DemoDataNotice({ what }: { what: string }) {
   return (
     <div role="note" className="notice demo-note">
       <Info size={16} aria-hidden="true" />
-      <span><strong>Demo data.</strong> Showing example {what}.</span>
+      <span><strong>Demo data.</strong> Showing sample {what}.</span>
       <ReloadRecords label="Retry connection" />
     </div>
   )

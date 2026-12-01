@@ -1,6 +1,6 @@
 import { Building2, Plus } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ActionLink, Badge, DemoDataNotice, EmptyState, LoadingState, PageHeader, RecordsUnavailable } from '../components/ui'
+import { ActionLink, Avatar, Badge, DemoDataNotice, EmptyState, PageHeader, RecordsUnavailable, SkeletonRows } from '../components/ui'
 import { isPendingMail, sameCompany, SEED_CAMPAIGNS, SEED_DRAFTS, useLiveData } from '../lib/data'
 import { formatCount, timeAgo } from '../lib/utils'
 
@@ -38,19 +38,19 @@ export default function Campaigns({ query }: { query: string }) {
 
   return (
     <>
-      <PageHeader title="Campaigns" subtitle="Find company research and follow its outreach."
-        actions={<ActionLink to="/chat" variant="brand"><Plus size={16} /> Start a campaign</ActionLink>} />
-      {loading ? <LoadingState label="Loading campaigns…" /> : incomplete ? <RecordsUnavailable>Some campaign details are unavailable.</RecordsUnavailable> : (
+      <PageHeader title="Letter sets" subtitle="Find a company and see the letters you sent."
+        actions={<ActionLink to="/chat" variant="brand"><Plus size={16} /> Look up a company</ActionLink>} />
+      {loading ? <div className="panel campaign-index"><SkeletonRows rows={4} /><p className="sr-only" role="status">Loading letter sets…</p></div> : incomplete ? <RecordsUnavailable>Some letter set details are unavailable.</RecordsUnavailable> : (
         <>
-          {!live && <DemoDataNotice what="campaigns" />}
-          {company && <div className="mb-4 flex flex-wrap items-center gap-3"><span className="text-sm">Company <strong>{company}</strong></span><Link to="/campaigns" className="text-link">Show all campaigns</Link></div>}
+          {!live && <DemoDataNotice what="letter sets" />}
+          {company && <div className="mb-4 flex flex-wrap items-center gap-3"><span className="text-sm">Company <strong>{company}</strong></span><Link to="/campaigns" className="text-link">Show all letter sets</Link></div>}
           <nav className="record-tabs" aria-label="Campaign status">
             <Link to={company ? `?company=${encodeURIComponent(company)}` : '/campaigns'} aria-current={params.get('queue') !== 'review' ? 'page' : undefined}>All records</Link>
             <Link to={`?queue=review${company ? `&company=${encodeURIComponent(company)}` : ''}`} aria-current={params.get('queue') === 'review' ? 'page' : undefined}>Needs review</Link>
           </nav>
           {filtered.length === 0 ? (
-            <EmptyState icon={Building2} title={params.get('queue') === 'review' ? 'No campaigns waiting for review' : search || company ? 'No matching campaigns' : 'No campaigns yet'}
-              body={params.get('queue') === 'review' ? 'Campaigns with drafts ready for approval appear here.' : search || company ? 'Clear the search or choose another company.' : 'Research a company in Agent chat to start a campaign.'} />
+            <EmptyState icon={Building2} title={params.get('queue') === 'review' ? 'No letter sets waiting for review' : search || company ? 'No matching letter sets' : 'No letter sets yet'}
+              body={params.get('queue') === 'review' ? 'Letter sets with drafts ready for approval appear here.' : search || company ? 'Clear the search or choose another company.' : 'Look up a company in chat to start one.'} />
           ) : (
             <div className="panel campaign-index">
               {filtered.map((c) => {
@@ -64,18 +64,18 @@ export default function Campaigns({ query }: { query: string }) {
                       {c.role && <p className="mt-1 text-sm font-medium">{c.role}</p>}
                       <p className="mt-2 max-w-prose text-sm text-muted">{c.summary || 'No company summary recorded.'}</p>
                       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
-                        <Link className="text-link" to={`/leads${target}`}>View leads</Link>
+                        <Link className="text-link" to={`/leads${target}`}>See the people</Link>
                         <Link className="text-link" to={`/drafts${target}`}>Review drafts</Link>
-                        {c.replies > 0 && <Link className="text-link" to={`/replies${target}`}>View replies</Link>}
+                        {c.replies > 0 && <Link className="text-link" to={`/replies${target}`}>See replies</Link>}
                       </div>
                     </div>
                     <div>
                       <dl className="campaign-counts tabular">
-                        {([['Leads', c.leads], ['Drafts', c.drafts], ['Sent', c.sent], ['Replies', c.replies]] as const)
+                        {([['People', c.leads], ['Drafts', c.drafts], ['Sent', c.sent], ['Replies', c.replies]] as const)
                           .map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{formatCount(count)}</dd></div>)}
                       </dl>
                       <p className="mt-2 text-xs text-muted md:pl-5">
-                        {c.replyRate === null ? 'No sends recorded' : `${c.replyRate}% reply rate`}
+                        {c.replyRate === null ? 'Nothing sent yet' : `${c.replyRate}% replied`}
                         {c.sent > 0 && c.updatedAt && <> <time dateTime={c.updatedAt}>Last sent {timeAgo(c.updatedAt)}</time></>}
                       </p>
                     </div>
