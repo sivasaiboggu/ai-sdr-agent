@@ -291,4 +291,9 @@ the fixture server (`frontend/e2e/serve-proof.mjs`).
   stamp motifs), the e2e timeout fix, `docs/redesign/wave3/README.md`,
   `frontend/shots.mjs` and `scripts/wave3-tokens.mjs`. Screenshots
   stayed local (PNGs cannot go through the text-only snapshot push).
-- New main head: (filled after the push is verified live).
+- New main head: `d72e9e8cef767cd536a31a4c80d0bd8d47d1a1b2`, verified
+  live after the push, message "Redesign the outreach workspace as a
+  warm kraft paper ledger". Read-back checked: the plan README on the
+  remote matches the local file, and `frontend/src/assets/grain.png`
+  is still on the remote with its original blob SHA, so the text-only
+  snapshot push left the binary assets alone.
