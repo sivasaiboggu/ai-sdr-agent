@@ -1,8 +1,15 @@
 /* Hallmark · theme: custom · shape: app screen · posture: restrained · nav: workspace · footer: none */
 @font-face {
-  font-family: 'Archivo';
-  src: url('@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2') format('woff2');
+  font-family: 'Fraunces Variable';
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2') format('woff2-variations');
   font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces Variable';
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-opsz-italic.woff2') format('woff2-variations');
+  font-style: italic;
   font-weight: 100 900;
   font-display: swap;
 }

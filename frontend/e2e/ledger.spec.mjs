@@ -6,7 +6,10 @@ const screens = [
   ['/chat', 'Agent chat'], ['/missing', 'Page not found'],
 ]
 
+// 90s: the loop visits 8 screens at 2 widths in 2 themes (32 page loads),
+// which takes about 50s on this machine, over the 30s default.
 test('all screens fit at phone and desktop widths in both themes', async ({ page }) => {
+  test.setTimeout(90000)
   await page.route('**/api/**', (route) => route.fulfill({ status: 503 }))
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })

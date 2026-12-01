@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { CircleCheck, Search } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Avatar, Badge, DemoDataNotice, EmptyState, LoadingState, PageHeader, RecordsUnavailable } from '../components/ui'
@@ -28,6 +28,28 @@ export default function Leads({ query, onToast }: { query: string; onToast: (msg
   const counts = { all: matches.length, verified, unverified: matches.length - verified }
   const list = matches.filter((person) => filter === 'all' || person.verified === (filter === 'verified'))
     .sort((a, b) => (sort === 'score' ? b.score - a.score : 0) || a.name.localeCompare(b.name))
+
+  // Sorting motion: when the order changes, each row slides from its old
+  // position to its new one (FLIP) instead of jumping. Rows with no recorded
+  // position, such as first paint or a fresh filter, appear in place.
+  const rowRefs = useRef(new Map<string, HTMLTableRowElement>())
+  const rowTops = useRef(new Map<string, number>())
+  useLayoutEffect(() => {
+    const timers: number[] = []
+    rowRefs.current.forEach((el, key) => {
+      const now = el.getBoundingClientRect().top
+      const prev = rowTops.current.get(key)
+      rowTops.current.set(key, now)
+      if (prev === undefined || prev === now) return
+      el.style.transition = 'none'
+      el.style.transform = `translateY(${prev - now}px)`
+      void el.getBoundingClientRect()
+      el.style.transition = 'transform 260ms cubic-bezier(0.23, 1, 0.32, 1)'
+      el.style.transform = ''
+      timers.push(window.setTimeout(() => { el.style.transition = '' }, 300))
+    })
+    return () => { timers.forEach((timer) => window.clearTimeout(timer)) }
+  }, [list])
 
   function setFilter(key: string, value: string) {
     const next = new URLSearchParams(params)
@@ -76,7 +98,12 @@ export default function Leads({ query, onToast }: { query: string; onToast: (msg
                 </tr></thead>
                 <tbody role="rowgroup">
                   {list.map((p) => (
-                    <tr role="row" key={`${p.company}-${p.email || p.name}`}>
+                    <tr role="row" key={`${p.company}-${p.email || p.name}`}
+                      ref={(el) => {
+                        const key = `${p.company}-${p.email || p.name}`
+                        if (el) rowRefs.current.set(key, el)
+                        else rowRefs.current.delete(key)
+                      }}>
                       <td role="cell">
                         <div className="flex items-center gap-3">
                           <Avatar name={p.name} />

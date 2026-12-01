@@ -46,6 +46,13 @@ export function Badge({ tone = 'muted', children, className }: {
   )
 }
 
+export function Stamp({ tone = 'info', children, className }: {
+  tone?: string; children: ReactNode; className?: string
+}) {
+  const known = ['success', 'warning', 'danger', 'info', 'muted'].includes(tone) ? tone : 'info'
+  return <span className={cn('stamp', `stamp--${known}`, className)}>{children}</span>
+}
+
 export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
   return <span className={`initials initials--${size}`} aria-hidden="true">{initials(name)}</span>
 }

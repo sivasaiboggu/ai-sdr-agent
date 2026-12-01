@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Check, Clock, Mail, PenLine, Send } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ActionLink, Avatar, Badge, Button, CardHeader, DemoDataNotice, EmptyState, LoadingState, PageHeader, RecordsUnavailable } from '../components/ui'
+import { ActionLink, Avatar, Badge, Button, CardHeader, DemoDataNotice, EmptyState, LoadingState, PageHeader, RecordsUnavailable, Stamp } from '../components/ui'
 import { approveCompany, invalidateLiveData, isPendingMail, sameCompany, saveDraft, SEED_DRAFTS, useLiveData, type Draft, type Health } from '../lib/data'
 import type { ToastTone } from '../App'
 
@@ -131,7 +131,10 @@ export default function Drafts({ onToast, health }: {
               </section>
               <article className="panel letter-sheet" key={draftKey(selected)}>
                 <header className="letter-heading">
-                  <h2 className="section-title break-words">{selected.subject}</h2>
+                  <div className="flex items-start justify-between gap-4">
+                    <h2 className="section-title break-words">{selected.subject}</h2>
+                    <Stamp tone="warning">For approval</Stamp>
+                  </div>
                   <div className="flex items-center gap-3">
                     <Avatar name={selected.name} />
                     <div className="min-w-0">

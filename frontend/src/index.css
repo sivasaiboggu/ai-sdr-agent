@@ -10,6 +10,7 @@
     background: var(--canvas);
     color: var(--ink);
     font: 1rem/var(--body-leading) var(--font-sans);
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
   }
   noscript main { margin: var(--space-6); }
@@ -26,6 +27,17 @@
 
 .skip-link { position: fixed; z-index: 100; left: 16px; top: 16px; transform: translateY(-200%); }
 .skip-link:focus { transform: none; }
+/* Paper grain over the kraft canvas, kept faint so it textures without competing with text. */
+.app-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url('./assets/grain.png');
+  opacity: .05;
+}
+:root[data-theme="dark"] .app-shell::before { opacity: .03; }
 .app-shell { min-height: 100vh; --rail-width: 208px; }
 .app-main { min-width: 0; }
 .workspace { width: min(100%, 1320px); margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-16); }
@@ -153,8 +165,8 @@
   margin: 0;
   font-size: var(--type-display);
   line-height: 1.1;
-  letter-spacing: -.045em;
-  font-weight: 735;
+  letter-spacing: -.02em;
+  font-weight: 600;
 }
 .page-description { margin-top: var(--space-2); max-width: var(--measure); color: var(--muted); }
 .page-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -212,6 +224,30 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 .tone-success { color: var(--success); }
 .tone-warning { color: var(--warning); }
 .tone-danger { color: var(--danger); }
+/* Postmark stamp: double border, slight tilt, letterspaced capitals. The one
+   place tracked capitals are allowed; everywhere else labels stay sentence case. */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 3px 8px;
+  border: 1px solid var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+  background: var(--transparent);
+  color: var(--accent);
+  font-size: .6875rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-2deg);
+}
+.stamp--success { border-color: var(--success); outline-color: var(--success); color: var(--success); }
+.stamp--warning { border-color: var(--warning); outline-color: var(--warning); color: var(--warning); }
+.stamp--danger { border-color: var(--danger); outline-color: var(--danger); color: var(--danger); }
+.stamp--muted { border-color: var(--muted); outline-color: var(--muted); color: var(--muted); }
 .notice { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); border-left: 2px solid currentColor; background: var(--paper); padding: var(--space-3) var(--space-4); font-size: .875rem; }
 .notice > span { min-width: 0; flex: 1 1 15rem; }
 .notice-action { flex: none; margin-left: auto; }
@@ -254,6 +290,7 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
   font-size: var(--type-small);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
+  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
 }
 .pipeline [data-state="done"] .pipeline-mark { color: var(--success); }
 .pipeline [aria-current="step"] { background: var(--inset); border-bottom-color: var(--transparent); border-radius: var(--radius-overlay); }
@@ -296,13 +333,14 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 .overview-action .button { border-color: var(--inverse); }
 .overview-action .button:focus-visible { outline-color: var(--inverse); }
 .overview-pipeline, .chat-pipeline, .conversation-sheet, .lead-register, .letter-sheet { border-radius: var(--radius-sheet); }
+.letter-sheet { animation: letter-in 200ms var(--ease-out); }
 @media (min-width: 740px) {
   .overview-ledger { grid-template-columns: minmax(0, 1fr) minmax(250px, .55fr); }
 }
 .activity-plot { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; gap: var(--space-2); margin-top: var(--space-5); }
 .activity-plot li { display: grid; gap: var(--space-2); text-align: center; font-size: .75rem; color: var(--muted); }
 .activity-plot .bars { display: flex; justify-content: center; align-items: end; gap: var(--space-1); height: 112px; border-bottom: 1px solid var(--edge); }
-.activity-plot .bar { width: min(28%, 20px); background: var(--ink); }
+.activity-plot .bar { width: min(28%, 20px); background: var(--ink); transform-origin: bottom; animation: bar-grow 320ms var(--ease-out) both; }
 .activity-plot .bar--replies, .chart-key--replies { background: var(--info); }
 .chart-key { width: 8px; height: 8px; display: inline-block; background: var(--ink); }
 .chart-key.chart-key--replies { background: var(--info); }
@@ -380,11 +418,13 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 
 .modal { margin-inline: auto; padding: 0; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-3); border: 1px solid var(--rule); }
 .modal--palette { width: min(560px, calc(100% - 32px)); max-width: none; margin-block: auto; border-radius: var(--radius-overlay); }
+.modal--palette[open] { animation: palette-in 160ms var(--ease-out); }
 .modal--drawer { inset: 0 0 0 auto; margin: 0; width: min(100%, 448px); max-width: none; height: 100%; max-height: none; }
+.modal--drawer[open] { animation: drawer-in 240ms var(--ease-out); }
 .palette-option { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--target); padding: var(--space-2) var(--space-3); border-left: 3px solid var(--transparent); text-align: left; }
 .palette-option[data-active="true"], .palette-option:hover { background: var(--inset); }
 .palette-option[data-active="true"] { border-left-color: var(--accent); }
-.toast { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; align-items: start; gap: var(--space-2); max-width: min(416px, calc(100% - 32px)); background: var(--paper); color: var(--ink); border: 1px solid var(--edge); padding: var(--space-3) var(--space-4); box-shadow: var(--shadow-2); }
+.toast { position: fixed; z-index: 60; right: 16px; bottom: 16px; display: flex; align-items: start; gap: var(--space-2); max-width: min(416px, calc(100% - 32px)); background: var(--paper); color: var(--ink); border: 1px solid var(--edge); padding: var(--space-3) var(--space-4); box-shadow: var(--shadow-2); animation: toast-in 200ms var(--ease-out); }
 .toast svg { margin-top: var(--space-1); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -460,4 +500,28 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 
 @media (prefers-reduced-motion: reduce) {
   button:active:not(:disabled) { transform: none; }
+}
+
+/* Wave 3 motion: every keyframe answers a state change (drawer opens, palette
+   opens, toast arrives, letter changes, bars arrive). Transform and opacity
+   only. The reduced-motion block above collapses them all to instant. */
+@keyframes drawer-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes palette-in {
+  from { transform: scale(.98); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes toast-in {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes letter-in {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes bar-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
 }
