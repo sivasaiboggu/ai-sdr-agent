@@ -86,7 +86,7 @@ BOARDS = [
         "best_for": "Lanmea, Honeywell, Offshore Minds, SynaptyX and other Easy Apply roles",
         "signin": "signed-in",
         "signin_note": "Signed in as SIVASAI B (via sivasai11718@gmail.com)",
-        "apply_note": "Easy Apply only offers the signed-in account's email — check which account is in use.",
+        "apply_note": "Easy Apply only offers the signed-in account's email. Check which account is in use.",
     },
 ]
 

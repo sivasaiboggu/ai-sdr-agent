@@ -14,8 +14,8 @@ export function ActivityChart({ data }: { data: ReturnType<typeof buildActivity>
         {data.map(({ day, sent, replies }, index) => (
           <li key={day}>
             <div className="bars" aria-hidden="true">
-              <span className="bar" style={{ height: `${sent / max * 100}%`, animationDelay: `${index * 40}ms` }} />
-              <span className="bar bar--replies" style={{ height: `${replies / max * 100}%`, animationDelay: `${index * 40}ms` }} />
+              <span className="bar" style={{ height: `${sent / max * 100}%`, animationDelay: `${Math.min(index, 6) * 40}ms` }} />
+              <span className="bar bar--replies" style={{ height: `${replies / max * 100}%`, animationDelay: `${Math.min(index, 6) * 40}ms` }} />
             </div>
             <span>{day}<span className="sr-only">{`: ${sent} sent, ${replies} replies`}</span></span>
           </li>

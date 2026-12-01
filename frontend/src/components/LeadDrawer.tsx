@@ -52,7 +52,7 @@ export default function LeadDrawer({ person, draft, peers, onClose, onSelect, on
               <h2 className="section-title mt-1 break-words" id="lead-title">{person.name}</h2>
               <p className="mt-1 text-sm text-muted">{person.title}<span className="block">{person.company}</span></p>
             </div>
-            <button type="button" className="icon-button" onClick={onClose} aria-label="Close lead details"><X size={18} /></button>
+            <button type="button" className="icon-button" onClick={onClose} aria-label="Close lead details"><X size={16} /></button>
           </header>
           <div className="space-y-6 p-5">
             <section className="pt-4">
@@ -62,12 +62,12 @@ export default function LeadDrawer({ person, draft, peers, onClose, onSelect, on
                 <div className="mt-3 flex flex-wrap items-center gap-2 border-y border-rule py-3">
                   <Mail size={16} className="text-muted" />
                   <span className="flex-1 break-all font-mono text-xs">{person.email}</span>
-                  <Button onClick={() => copyEmail(person.email)}><Copy size={15} /> Copy email</Button>
+                  <Button onClick={() => copyEmail(person.email)}><Copy size={16} /> Copy email</Button>
                 </div>
               ) : <p className="mt-2 text-sm text-muted">No email on file.</p>}
               {person.linkedin && (
                 <a className="text-link mt-3" href={`https://www.linkedin.com/in/${encodeURIComponent(person.linkedin)}/`} target="_blank" rel="noreferrer">
-                  <Linkedin size={16} /> LinkedIn profile <ExternalLink size={14} />
+                  <Linkedin size={16} /> LinkedIn profile <ExternalLink size={16} />
                 </a>
               )}
             </section>

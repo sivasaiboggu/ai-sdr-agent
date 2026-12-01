@@ -46,7 +46,7 @@ export default function Leads({ query, onToast }: { query: string; onToast: (msg
       el.style.transition = 'none'
       el.style.transform = `translateY(${prev - now}px)`
       void el.getBoundingClientRect()
-      el.style.transition = 'transform 260ms cubic-bezier(0.23, 1, 0.32, 1)'
+      el.style.transition = 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)'
       el.style.transform = ''
       timers.push(window.setTimeout(() => { el.style.transition = '' }, 300))
     })
@@ -124,7 +124,7 @@ export default function Leads({ query, onToast }: { query: string; onToast: (msg
                           <span className="tabular text-sm font-semibold" aria-hidden="true">{p.score}</span>
                         </div>
                       </td>
-                      <td role="cell"><Badge tone={p.verified ? 'verified' : 'muted'}>{p.verified && <CircleCheck size={15} />}{p.verified ? 'Email checked' : 'Not checked'}</Badge></td>
+                      <td role="cell"><Badge tone={p.verified ? 'verified' : 'muted'}>{p.verified && <CircleCheck size={16} />}{p.verified ? 'Email checked' : 'Not checked'}</Badge></td>
                     </tr>
                   ))}
                 </tbody>

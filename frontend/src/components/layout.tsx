@@ -48,12 +48,12 @@ function Navigation({ onClose }: { onClose?: () => void }) {
         <Link className="identity" to="/" onClick={onClose}>
           <LedgerMark /><span>Outreach</span>
         </Link>
-        {onClose && <button className="sidebar-close" type="button" onClick={onClose} aria-label="Close menu"><X size={20} /></button>}
+        {onClose && <button className="sidebar-close" type="button" onClick={onClose} aria-label="Close menu"><X size={16} /></button>}
       </div>
       <nav className="sidebar-navigation" aria-label="Workspace">
         {NAV.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} end onClick={onClose} className="nav-entry">
-            <Icon size={17} aria-hidden="true" /><span>{label}</span>
+            <Icon size={16} aria-hidden="true" /><span>{label}</span>
           </NavLink>
         ))}
         {campaigns.length > 0 && (
@@ -69,8 +69,8 @@ function Navigation({ onClose }: { onClose?: () => void }) {
       </nav>
       <div className="sidebar-footer">
         <div className="sidebar-channel">
-          <MessageCircle size={17} aria-hidden="true" />
-          <div><strong>WhatsApp</strong><p>Reply YES to approve drafts.</p></div>
+          <MessageCircle size={16} aria-hidden="true" />
+          <div><strong>WhatsApp</strong><p>Reply YES to approve.</p></div>
         </div>
         <div className="sidebar-profile">
           <Avatar name="Sivasai Boggu" size="sm" />
@@ -136,8 +136,8 @@ export function Topbar({ dark, onToggleTheme, menuOpen, onOpenSidebar, onOpenPal
   return (
     <header className="topbar">
       <button className="icon-button mobile-menu-button" onClick={onOpenSidebar} aria-label="Open menu"
-        aria-controls="mobile-menu" aria-expanded={menuOpen}><Menu size={20} /></button>
-      <div className="breadcrumbs"><Link to="/">Workspace</Link><ChevronRight size={14} aria-hidden="true" /><span>{current}</span></div>
+        aria-controls="mobile-menu" aria-expanded={menuOpen}><Menu size={16} /></button>
+      <div className="breadcrumbs"><Link to="/">Workspace</Link><ChevronRight size={16} aria-hidden="true" /><span>{current}</span></div>
       <div className="topbar-actions">
         {isSearchPage && (
           <label className="quick-search">
@@ -154,7 +154,7 @@ export function Topbar({ dark, onToggleTheme, menuOpen, onOpenSidebar, onOpenPal
           <Command size={16} aria-hidden="true" /><span>Commands</span>
         </button>
         <button className="icon-button" onClick={onToggleTheme} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>
-          {dark ? <Sun size={18} /> : <Moon size={18} />}
+          {dark ? <Sun size={16} /> : <Moon size={16} />}
         </button>
       </div>
     </header>

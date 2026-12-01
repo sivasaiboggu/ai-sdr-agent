@@ -122,7 +122,7 @@ export default function Discover() {
                 <div><p className="control-label mb-0">Best for</p><p>{selected.best_for}</p></div>
                 <div><p className="control-label mb-0">Sign-in</p><p>{selected.signin_note}</p></div>
                 <div><p className="control-label mb-0">How to apply</p><p>{selected.apply_note}</p></div>
-                <a className="button button--ghost" href={selected.url} target="_blank" rel="noreferrer">Open {selected.name} <ExternalLink size={15} /></a>
+                <a className="button button--ghost" href={selected.url} target="_blank" rel="noreferrer">Open {selected.name} <ExternalLink size={16} /></a>
               </div>
             </section>
           )}

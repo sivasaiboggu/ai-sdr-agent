@@ -104,7 +104,7 @@ export default function Drafts({ onToast, health }: {
   return (
     <>
       <PageHeader title="Drafts" subtitle="Review each recipient and message before approving the company’s drafts."
-        actions={pending.length > 0 && <Badge tone="warning"><Clock size={15} /> Needs approval</Badge>} />
+        actions={pending.length > 0 && <Badge tone="warning"><Clock size={16} /> Needs approval</Badge>} />
       {loading ? <LoadingState label="Loading draft mails…" /> : (
         <>
           {!live && <DemoDataNotice what="drafts" />}
@@ -184,7 +184,7 @@ export default function Drafts({ onToast, health }: {
                             setEditError('')
                             setEdit({ id: selected.id, subject: selected.subject, body: selected.body })
                           }}>
-                            <PenLine size={15} /> Edit draft
+                            <PenLine size={16} /> Edit draft
                           </Button>
                         )}
                         <Button variant="brand" disabled={sending || !live || !selected.company || Boolean(health?.gmail_send_enabled && !health.gmail_configured)} onClick={() => approve(selected)}>

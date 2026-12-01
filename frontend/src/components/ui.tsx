@@ -158,7 +158,7 @@ export function PipelineSteps({ steps, stateFor, compact = false }: {
         const state = stateFor(step.key)
         return (
           <li key={step.key} data-state={state} aria-current={state === 'current' || state === 'waiting' ? 'step' : undefined}>
-            <span className="pipeline-mark" aria-hidden="true">{state === 'done' ? <Check size={15} /> : String(index + 1).padStart(2, '0')}</span>
+            <span className="pipeline-mark" aria-hidden="true">{state === 'done' ? <Check size={16} /> : String(index + 1).padStart(2, '0')}</span>
             <div>
               <strong>{step.label}</strong>
               {!compact && <p>{step.detail}</p>}

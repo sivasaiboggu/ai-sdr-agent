@@ -30,7 +30,7 @@ export default function Replies() {
             <div className="split">
               <section className="panel">
                 <CardHeader title="Reply log" subtitle={`${replies.length} of ${all.length} ${all.length === 1 ? 'reply' : 'replies'}`}
-                  action={<select className="input" aria-label="Filter replies" value={category}
+                  action={<select className="input w-full max-w-60" aria-label="Filter replies" value={category}
                     onChange={(event) => {
                       const next = new URLSearchParams(params)
                       if (event.target.value) next.set('class', event.target.value)

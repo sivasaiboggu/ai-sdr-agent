@@ -76,7 +76,7 @@ export default function Campaigns({ query }: { query: string }) {
                       </dl>
                       <p className="mt-2 text-xs text-muted md:pl-5">
                         {c.replyRate === null ? 'Nothing sent yet' : `${c.replyRate}% replied`}
-                        {c.sent > 0 && c.updatedAt && <> <time dateTime={c.updatedAt}>Last sent {timeAgo(c.updatedAt)}</time></>}
+                        {c.sent > 0 && c.updatedAt && <> · <time dateTime={c.updatedAt}>Last sent {timeAgo(c.updatedAt)}</time></>}
                       </p>
                     </div>
                   </article>

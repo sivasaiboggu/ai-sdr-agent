@@ -54,7 +54,7 @@ export default function CommandPalette({ open, onClose, onToggleTheme, dark }: {
     <dialog id="command-palette" ref={dialogRef} className="modal modal--palette" aria-label="Command palette"
       onCancel={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose() }}>
       <div className="flex items-center gap-2 border-b border-rule p-3">
-        <Search className="text-muted" size={18} aria-hidden="true" />
+        <Search className="text-muted" size={16} aria-hidden="true" />
         <input ref={searchRef} className="input" value={query}
           onChange={(event) => { setQuery(event.target.value); setActive(0) }}
           onKeyDown={(event) => {
@@ -67,7 +67,7 @@ export default function CommandPalette({ open, onClose, onToggleTheme, dark }: {
           placeholder="Find a page or action" aria-label="Search commands" role="combobox" aria-expanded={open}
           aria-controls="command-results" aria-autocomplete="list"
           aria-activedescendant={selected ? `command-option-${active}` : undefined} />
-        <button type="button" className="icon-button" onClick={onClose} aria-label="Close command palette"><X size={18} /></button>
+        <button type="button" className="icon-button" onClick={onClose} aria-label="Close command palette"><X size={16} /></button>
       </div>
       <div ref={listRef} id="command-results" role="listbox" aria-label="Commands" className="max-h-80 overflow-auto p-2">
         {filtered.length === 0 && <p className="p-4 text-muted" role="status">No commands match “{query}”.</p>}

@@ -23,8 +23,8 @@ const toastIcons = { success: CheckCircle2, error: AlertTriangle, info: Info }
 // exit 140ms, exits faster than entrances. Reduced motion gets opacity only.
 const toastVariants: Variants = {
   hidden: { opacity: 0, y: 8 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.2, ease: [0.23, 1, 0.32, 1] } },
-  exit: { opacity: 0, y: 8, transition: { duration: 0.14, ease: [0.3, 0, 1, 1] } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } },
+  exit: { opacity: 0, y: 8, transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] } },
 }
 const toastVariantsReduced: Variants = {
   hidden: { opacity: 0 },
@@ -113,6 +113,7 @@ export default function App() {
     if (previousPath.current === pathname) return
     previousPath.current = pathname
     window.scrollTo({ top: 0 })
+    main.current?.removeAttribute('data-skip-focus')
     main.current?.focus({ preventScroll: true })
   }, [pathname])
 
@@ -133,7 +134,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <button className="button button--primary skip-link" onClick={() => main.current?.focus()}>Skip to main content</button>
+      <button className="button button--primary skip-link" onClick={() => { main.current?.setAttribute('data-skip-focus', ''); main.current?.focus() }}>Skip to main content</button>
       <Sidebar open={sidebarOpen} onClose={closeSidebar} />
       {paletteUsed && (
         <Suspense fallback={null}>

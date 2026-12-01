@@ -215,7 +215,7 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
               <CardHeader title={resultCompany.name} />
               <div className="space-y-3 px-5 py-4">
                 {resultCompany.summary && <p className="text-sm text-muted">{resultCompany.summary}</p>}
-                {hasContacts && <Link to={`/leads?company=${encodeURIComponent(resultCompany.name)}`} className="text-link">View leads</Link>}
+                {hasContacts && <Link to={`/leads?company=${encodeURIComponent(resultCompany.name)}`} className="text-link">See the people</Link>}
               </div>
             </section>
           )}

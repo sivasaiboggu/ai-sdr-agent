@@ -53,8 +53,7 @@
   --motion-press: 140ms;
   --motion-standard: 200ms;
   --motion-slow: 320ms;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in: cubic-bezier(0.3, 0, 1, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --font-sans: "Manrope Variable", system-ui, sans-serif;
   --font-mono: var(--font-sans);
   --type-display: clamp(2rem, 3.5vw, 3.25rem);
