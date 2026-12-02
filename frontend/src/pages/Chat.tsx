@@ -158,7 +158,7 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
         <section className="panel conversation-sheet">
           <CardHeader title="Conversation"
             action={<span className="flex items-center gap-2">
-              {runFinished && drafts.length > 0 && !busy && <Stamp tone="warning">Drafts ready</Stamp>}
+              {runFinished && drafts.length > 0 && !busy && <Stamp tone="warning" press>Drafts ready</Stamp>}
               <Badge tone={apiStatus === 'online' ? 'verified' : 'muted'}>{apiStatus === 'online' ? 'Online' : apiStatus === 'offline' ? 'Offline' : 'Connecting'}</Badge>
             </span>} />
           <div ref={transcript} className="transcript space-y-5 p-5" role="log" aria-label="Agent conversation"

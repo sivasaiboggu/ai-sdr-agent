@@ -260,6 +260,10 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 .stamp--warning { border-color: var(--warning); outline-color: var(--warning); color: var(--warning); }
 .stamp--danger { border-color: var(--danger); outline-color: var(--danger); color: var(--danger); }
 .stamp--muted { border-color: var(--muted); outline-color: var(--muted); color: var(--muted); }
+/* The Signature Moment: the finished-run stamp lands like a rubber stamp,
+   a quick 180ms press from above, then still. Only the Chat "Drafts ready"
+   stamp presses; every other stamp stays still. */
+.stamp--press { animation: stamp-in 180ms var(--ease-out) both; }
 .notice { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); border-left: 2px solid currentColor; background: var(--paper); padding: var(--space-3) var(--space-4); font-size: .875rem; }
 .notice > span { min-width: 0; flex: 1 1 15rem; }
 .notice-action { flex: none; margin-left: auto; }
@@ -322,7 +326,7 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 .ledger-row + .ledger-row { border-top: 1px solid var(--rule); }
 .ledger-row p { overflow-wrap: anywhere; }
 
-.summary-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: var(--space-6); gap: 1px; background: var(--rule); border-block: 1px solid var(--rule); }
+.summary-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: var(--space-6); gap: 1px; background: var(--rule); border-top: 2px solid var(--accent); border-bottom: 1px solid var(--rule); }
 .summary-strip > div { padding: var(--space-5); background: var(--paper); }
 .summary-strip dd { color: var(--ink); }
 .summary-strip dt { color: var(--muted); font-size: .8125rem; font-weight: 500; margin-bottom: var(--space-2); }
@@ -446,7 +450,7 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   /* Tiered reduced motion (accessible-animation): entrances keep a short
      opacity fade so content does not teleport, with no movement at all. */
-  .letter-sheet, .reply-entry, .campaign-line, .activity-sheet, .notfound, .message, .modal--drawer[open] { animation: fade-only 150ms var(--ease-out) !important; }
+  .letter-sheet, .reply-entry, .campaign-line, .activity-sheet, .notfound, .message, .modal--drawer[open], .stamp--press { animation: fade-only 150ms var(--ease-out) !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -547,6 +551,10 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 @keyframes bar-grow {
   from { transform: scaleY(0); }
   to { transform: scaleY(1); }
+}
+@keyframes stamp-in {
+  from { transform: scale(1.5) rotate(-8deg); opacity: 0; }
+  to { transform: scale(1) rotate(-2deg); opacity: 1; }
 }
 @keyframes fade-only {
   from { opacity: 0; }

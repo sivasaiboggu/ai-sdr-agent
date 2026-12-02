@@ -46,11 +46,11 @@ export function Badge({ tone = 'muted', children, className }: {
   )
 }
 
-export function Stamp({ tone = 'info', children, className }: {
-  tone?: string; children: ReactNode; className?: string
+export function Stamp({ tone = 'info', press = false, children, className }: {
+  tone?: string; press?: boolean; children: ReactNode; className?: string
 }) {
   const known = ['success', 'warning', 'danger', 'info', 'muted'].includes(tone) ? tone : 'info'
-  return <span className={cn('stamp', `stamp--${known}`, className)}>{children}</span>
+  return <span className={cn('stamp', `stamp--${known}`, press && 'stamp--press', className)}>{children}</span>
 }
 
 export function Avatar({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' | 'lg' }) {
