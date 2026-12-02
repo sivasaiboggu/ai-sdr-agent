@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
-  Building2, ChevronRight, Command, Compass, LayoutDashboard,
+  Building2, ChevronRight, Command, Compass, Info, LayoutDashboard,
   Mail, Menu, MessageCircle, MessageSquare, Moon, Reply, Search, Sun, Users, X,
 } from 'lucide-react'
 import { SEED_CAMPAIGNS, fetchHealth, useLiveData, type Health } from '../lib/data'
@@ -27,10 +27,15 @@ export const NAV = [
   { to: '/drafts', label: 'Drafts', icon: Mail },
   { to: '/replies', label: 'Replies', icon: Reply },
   { to: '/chat', label: 'Chat', icon: MessageSquare },
+  { to: '/about', label: 'About', icon: Info },
 ]
 
-export function LedgerMark() {
-  return <span className="ledger-mark" aria-hidden="true"><i /><i /><i /></span>
+export function PostmarkMark() {
+  return (
+    <span className="postmark-mark" aria-hidden="true">
+      <i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i />
+    </span>
+  )
 }
 
 function Navigation({ onClose }: { onClose?: () => void }) {
@@ -46,7 +51,7 @@ function Navigation({ onClose }: { onClose?: () => void }) {
     <>
       <div className="sidebar-masthead">
         <Link className="identity" to="/" onClick={onClose}>
-          <LedgerMark /><span>Outreach</span>
+          <PostmarkMark /><span>Outreach</span>
         </Link>
         {onClose && <button className="sidebar-close" type="button" onClick={onClose} aria-label="Close menu"><X size={16} /></button>}
       </div>

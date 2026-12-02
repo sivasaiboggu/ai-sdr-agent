@@ -8,6 +8,7 @@ import Dashboard from './pages/Dashboard'
 import NotFound from './pages/NotFound'
 
 const CommandPalette = lazy(() => import('./components/CommandPalette'))
+const About = lazy(() => import('./pages/About'))
 const Discover = lazy(() => import('./pages/Discover'))
 const Campaigns = lazy(() => import('./pages/Campaigns'))
 const Leads = lazy(() => import('./pages/Leads'))
@@ -155,6 +156,7 @@ export default function App() {
                   <Route path="/leads" element={<Leads query={query} onToast={showToast} />} />
                   <Route path="/drafts" element={<Drafts onToast={showToast} health={health} />} />
                   <Route path="/replies" element={<Replies />} />
+                  <Route path="/about" element={<About />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>

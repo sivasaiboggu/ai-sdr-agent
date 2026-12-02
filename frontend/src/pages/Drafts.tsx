@@ -103,7 +103,7 @@ export default function Drafts({ onToast, health }: {
 
   return (
     <>
-      <PageHeader title="Drafts" subtitle="Review each recipient and message before approving the company’s drafts."
+      <PageHeader kicker="Review queue" title="Drafts" subtitle="Review each recipient and message before approving the company’s drafts."
         actions={pending.length > 0 && <Badge tone="warning"><Clock size={16} /> Needs approval</Badge>} />
       {loading ? <LoadingState label="Loading draft mails…" /> : (
         <>
@@ -131,9 +131,14 @@ export default function Drafts({ onToast, health }: {
               </section>
               <article className="panel letter-sheet" key={draftKey(selected)}>
                 <header className="letter-heading">
-                  <div className="flex items-start justify-between gap-4">
-                    <h2 className="section-title break-words">{selected.subject}</h2>
-                    <Stamp tone="warning">For approval</Stamp>
+                  <div className="letter-heading-top">
+                    <span className="letterhead-ring" aria-hidden="true" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-4">
+                        <h2 className="section-title break-words">{selected.subject}</h2>
+                        <Stamp tone="warning">For approval</Stamp>
+                      </div>
+                    </div>
                   </div>
                   <div className="flex items-center gap-3">
                     <Avatar name={selected.name} />

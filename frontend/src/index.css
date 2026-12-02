@@ -62,7 +62,7 @@
   --rail-ink: var(--ink);
   --rail-muted: var(--muted);
   --rail-line: var(--rule);
-  background: var(--canvas);
+  background: var(--paper);
   border-right: 1px solid var(--rail-line);
   color: var(--rail-ink);
   width: var(--rail-width);
@@ -74,13 +74,25 @@
 .mobile-sidebar[open] { display: flex; }
 .mobile-sidebar::backdrop, .modal::backdrop { background: var(--scrim); }
 @media (min-width: 1024px) { .desktop-sidebar { display: flex; } }
-.sidebar-masthead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 28px var(--space-4) var(--space-6); }
-.identity { display: flex; align-items: center; gap: var(--space-3); align-self: start; min-height: var(--target); font-size: 1.0625rem; font-weight: 600; line-height: 1.1; }
-.ledger-mark { position: relative; flex: none; width: 32px; height: 32px; border: 1px solid var(--accent); border-radius: var(--radius-control); }
-.ledger-mark i { position: absolute; top: 7px; bottom: 7px; left: 10px; width: 1px; background: var(--accent); }
-.ledger-mark i:nth-child(2) { inset: 8px 6px auto 13px; height: 1px; width: auto; }
-.ledger-mark i:nth-child(3) { inset: 20px 9px auto 13px; height: 1px; width: auto; }
-.ledger-mark::before { position: absolute; z-index: 1; top: 12px; left: 7px; width: 7px; height: 7px; content: ''; background: var(--inset); border: 1px solid var(--accent); }
+.sidebar-masthead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 28px var(--space-4) var(--space-6); border-bottom: 2px solid var(--accent); margin-bottom: var(--space-2); }
+.identity { display: flex; align-items: center; gap: var(--space-3); align-self: start; min-height: var(--target); font-size: 1.125rem; font-weight: 600; line-height: 1.1; letter-spacing: -.01em; }
+/* Postmark ring: a double red ring with twelve ticks, the same mark as
+   the proof ring on the About hero. The rail carries the one red line
+   of the workspace, under the name. */
+.postmark-mark { position: relative; flex: none; width: 32px; height: 32px; border: 2px solid var(--accent); border-radius: 50%; }
+.postmark-mark::before { position: absolute; inset: 4px; content: ''; border: 1px solid var(--accent); border-radius: 50%; }
+.postmark-mark i { position: absolute; left: 50%; top: 1px; width: 1px; height: 4px; margin-left: -0.5px; background: var(--accent); transform-origin: 50% 15px; }
+.postmark-mark i:nth-child(2) { transform: rotate(30deg); }
+.postmark-mark i:nth-child(3) { transform: rotate(60deg); }
+.postmark-mark i:nth-child(4) { transform: rotate(90deg); }
+.postmark-mark i:nth-child(5) { transform: rotate(120deg); }
+.postmark-mark i:nth-child(6) { transform: rotate(150deg); }
+.postmark-mark i:nth-child(7) { transform: rotate(180deg); }
+.postmark-mark i:nth-child(8) { transform: rotate(210deg); }
+.postmark-mark i:nth-child(9) { transform: rotate(240deg); }
+.postmark-mark i:nth-child(10) { transform: rotate(270deg); }
+.postmark-mark i:nth-child(11) { transform: rotate(300deg); }
+.postmark-mark i:nth-child(12) { transform: rotate(330deg); }
 .sidebar-close { display: grid; width: var(--target); height: var(--target); place-items: center; }
 .sidebar-navigation { overflow-y: auto; flex: 1; padding: var(--space-3) var(--space-3) var(--space-6); }
 .nav-entry {
@@ -94,8 +106,8 @@
   font-size: .9375rem;
 }
 .nav-entry { border-radius: var(--radius-control); }
-.nav-entry:hover, .sidebar-campaigns a:hover { background: var(--paper); color: var(--rail-ink); }
-.nav-entry[aria-current="page"] { background: var(--inset); color: var(--accent-on-rail); font-weight: 600; }
+.nav-entry:hover, .sidebar-campaigns a:hover { background: var(--inset); color: var(--rail-ink); }
+.nav-entry[aria-current="page"] { background: var(--inset); color: var(--accent-on-rail); font-weight: 600; box-shadow: inset 3px 0 var(--accent); }
 .sidebar-campaigns { border-top: 1px solid var(--rail-line); margin-top: var(--space-6); padding-top: var(--space-4); }
 .nav-group-title { margin: 0 var(--space-2) var(--space-2); color: var(--muted); font-size: var(--type-small); font-weight: 600; }
 .sidebar-campaigns a { min-height: var(--target); display: flex; justify-content: space-between; gap: var(--space-2); align-items: center; padding: var(--space-2); color: var(--rail-muted); font-size: .8125rem; }
@@ -159,6 +171,9 @@
 }
 @media (min-width: 1440px) { .topbar { padding-inline: var(--space-12); } }
 
+/* Page heading, reworked: a 2px postmark rule runs across the top, the
+   kicker names the desk the page belongs to, and the title sits larger
+   with its description beside it on wide screens. */
 .page-heading {
   display: flex;
   align-items: end;
@@ -166,14 +181,17 @@
   gap: var(--space-4) var(--space-8);
   flex-wrap: wrap;
   margin-bottom: var(--space-6);
+  padding-top: var(--space-5);
   padding-bottom: var(--space-5);
+  border-top: 2px solid var(--accent);
   border-bottom: 1px solid var(--rule);
 }
+.page-kicker { margin: 0 0 var(--space-2); color: var(--accent); font-size: var(--type-small); font-weight: 600; }
 .page-heading h1 {
   margin: 0;
-  font-size: var(--type-display);
-  line-height: 1.1;
-  letter-spacing: -.01em;
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -.02em;
   font-weight: 600;
 }
 .page-description { margin-top: var(--space-2); max-width: var(--measure); color: var(--muted); }
@@ -281,10 +299,24 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 .skeleton-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 96px; align-items: center; gap: var(--space-3); }
 .skeleton-row .skeleton { height: 12px; }
 .skeleton-row .skeleton:first-child { width: 40px; height: 40px; }
+/* The pipeline is now a route: one ink line runs down the marks, each
+   step a ring on it. Done steps carry a green ring, the step in
+   progress is a filled red ring, a step waiting on you is a warning
+   ring. The line is drawn by the list itself, never by extra markup. */
 .pipeline {
+  position: relative;
   display: grid;
-  gap: var(--space-2);
+  gap: 0;
   padding: var(--space-4);
+}
+.pipeline::before {
+  content: '';
+  position: absolute;
+  top: var(--space-6);
+  bottom: var(--space-6);
+  left: calc(var(--space-4) + 15px);
+  width: 1px;
+  background: var(--edge);
 }
 .pipeline li {
   --stage-mark: 32px;
@@ -304,17 +336,19 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
   place-items: center;
   width: var(--stage-mark);
   height: var(--stage-mark);
-  background: var(--inset);
-  border-radius: var(--radius-control);
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 50%;
   color: var(--muted);
   font-size: var(--type-small);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
+  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), border-color 200ms var(--ease-out);
 }
-.pipeline [data-state="done"] .pipeline-mark { color: var(--success); }
+.pipeline [data-state="done"] .pipeline-mark { border-color: var(--success); color: var(--success); }
+.pipeline [data-state="waiting"] .pipeline-mark { border-color: var(--warning); color: var(--warning); }
 .pipeline [aria-current="step"] { background: var(--inset); border-bottom-color: var(--transparent); border-radius: var(--radius-overlay); }
-.pipeline [aria-current="step"] .pipeline-mark { background: var(--accent); color: var(--on-accent); }
+.pipeline [aria-current="step"] .pipeline-mark { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .pipeline strong { display: block; font-size: .9375rem; font-weight: 600; }
 .pipeline p, .pipeline-state { color: var(--muted); font-size: var(--type-small); }
 .pipeline-state { grid-column: 2; }
@@ -330,13 +364,19 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 .summary-strip > div { padding: var(--space-5); background: var(--paper); }
 .summary-strip dd { color: var(--ink); }
 .summary-strip dt { color: var(--muted); font-size: .8125rem; font-weight: 500; margin-bottom: var(--space-2); }
+.summary-index { display: block; margin-bottom: var(--space-2); color: var(--accent); font-size: var(--type-small); font-weight: 600; font-variant-numeric: tabular-nums; }
 .summary-strip dd { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 600; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 @media (min-width: 680px) { .summary-strip { grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr)); } .summary-strip > div { padding: var(--space-6); } }
 
 .overview-ledger { display: grid; gap: var(--space-6); align-items: start; margin-block: 0 var(--space-6); }
 .overview-primary { display: grid; gap: var(--space-6); min-width: 0; }
 .overview-primary .summary-strip { margin-bottom: 0; }
+/* The desk: the call to act on the left, the count that decides it
+   set large like a proof figure on the right, under its own red rule. */
 .overview-action {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
   min-height: 180px;
   padding: clamp(var(--space-5), 3vw, var(--space-10));
   background: var(--inverse-paper);
@@ -352,6 +392,23 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 .overview-action p { max-width: var(--measure); margin-top: var(--space-2); }
 .overview-action .button { border-color: var(--inverse); }
 .overview-action .button:focus-visible { outline-color: var(--inverse); }
+.overview-action-figure {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--accent);
+  padding-top: var(--space-4);
+}
+.overview-action-figure dd {
+  order: -1;
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.overview-action-figure dt { margin-top: var(--space-2); font-size: .875rem; opacity: .8; }
+@media (min-width: 740px) {
+  .overview-action { grid-template-columns: minmax(0, 1.4fr) minmax(160px, .6fr); }
+}
 .overview-pipeline, .chat-pipeline, .conversation-sheet, .lead-register, .letter-sheet { border-radius: var(--radius-sheet); }
 .letter-sheet { animation: letter-in 200ms var(--ease-out); }
 @media (min-width: 740px) {
@@ -433,8 +490,16 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 .transcript { min-height: clamp(224px, 39vh, 380px); max-height: 480px; overflow-y: auto; }
 .message { display: grid; gap: var(--space-1); max-width: var(--measure); padding: var(--space-3) var(--space-4); }
 .message[data-role="user"] { margin-inline-start: auto; width: fit-content; background: var(--inset); border-radius: var(--radius-overlay); }
+.message[data-role="agent"] { border-left: 2px solid var(--accent); background: var(--paper); border-radius: 0 var(--radius-overlay) var(--radius-overlay) 0; }
 .message-author { display: flex; align-items: center; gap: var(--space-2); color: var(--muted); font-size: var(--type-small); font-weight: 600; }
 .message p { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The writing desk: the composer sits on inset paper with its own
+   top rule, and a plain line under it says how Enter works. */
+.composer-desk { background: var(--inset); border-radius: 0 0 var(--radius-sheet) var(--radius-sheet); }
+.composer-hint { margin-top: var(--space-2); color: var(--muted); font-size: var(--type-small); }
+/* Numbered lookups: each suggestion carries its place in the list. */
+.lookup-number { color: var(--accent); font-size: var(--type-small); font-weight: 600; font-variant-numeric: tabular-nums; }
+.board-button .lookup-label { flex: 1; min-width: 0; }
 
 .modal { margin-inline: auto; padding: 0; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-3); border: 1px solid var(--rule); }
 .modal--palette { width: min(560px, calc(100% - 32px)); max-width: none; margin-block: auto; border-radius: var(--radius-overlay); }
@@ -477,15 +542,29 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 
 .draft-index { background: var(--canvas); }
 .draft-selector { align-items: center; justify-content: flex-start; }
-.draft-selector[aria-pressed="true"] { background: var(--paper); }
+.draft-selector[aria-pressed="true"] { background: var(--paper); border-left-color: var(--accent); border-left-width: 3px; }
+/* Record sheets carry the proof-sheet rule across their top. */
+.record-sheet { border-top: 2px solid var(--accent); }
+/* Letterhead: a small postmark ring sits beside the subject, the same
+   mark as the rail and the hero ring, at letter scale. */
+.letterhead-ring { flex: none; width: 40px; height: 40px; margin-top: 2px; border: 2px solid var(--accent); border-radius: 50%; position: relative; }
+.letterhead-ring::before { position: absolute; inset: 5px; content: ''; border: 1px solid var(--accent); border-radius: 50%; }
+.letterhead-ring::after { position: absolute; inset: 13px; content: ''; background: var(--accent); border-radius: 50%; }
+.letter-heading-top { display: flex; align-items: start; gap: var(--space-4); }
 .letter-heading { display: grid; gap: var(--space-4); }
 .letter-heading .section-title { font-size: var(--type-feature); }
 .letter-heading, .letter-body, .approval-footer { padding: var(--space-5); }
 .letter-heading { border-bottom: 1px solid var(--rule); }
 .letter-body { padding-block: var(--space-6); }
 .letter { margin: 0; }
-.approval-footer { border-top: 1px solid var(--rule); background: var(--inset); border-radius: 0 0 var(--radius-sheet) var(--radius-sheet); }
+.approval-footer { border-top: 1px solid var(--rule); background: var(--inverse-paper); color: var(--inverse); border-radius: 0 0 var(--radius-sheet) var(--radius-sheet); }
 .approval-footer h3 { margin-bottom: var(--space-2); }
+.approval-footer p, .approval-footer li { color: var(--inverse); opacity: .85; }
+.approval-footer summary { color: var(--inverse); }
+.approval-footer .field-error { color: var(--inverse); font-weight: 600; opacity: 1; }
+.approval-footer .button--ghost { border-color: var(--inverse); color: var(--inverse); background: var(--transparent); }
+.approval-footer .button--ghost:hover { text-decoration: underline; }
+.approval-footer .button--ghost:disabled { opacity: .5; }
 .approval-footer summary, .chart-summary { min-height: var(--target); padding-block: var(--space-3); }
 .reply-entry { padding: var(--space-4) var(--space-5) var(--space-5); }
 .reply-next { margin-top: var(--space-4); padding: var(--space-2) var(--space-3); border-left: 1px solid var(--edge); background: var(--inset); }
@@ -567,3 +646,152 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 .activity-sheet, .notfound { animation: thread-in 200ms var(--ease-out) both; }
 .message { animation: message-in 200ms var(--ease-out) both; }
 .coverage-result { animation: thread-in 200ms var(--ease-out) both; }
+
+/* About page: the landing surface. Letterpress hero with a generative
+   proof sheet behind it, a scroll-driven wax seal, and a calm list of
+   checks. Tokens only, 4px scale, no decoration beyond the proof. */
+.about-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sheet);
+  background: var(--paper);
+}
+.proof-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (max-width: 639px) {
+  /* An empty band of paper at the hero foot holds the postmark ring,
+     so it never sits behind the controls. */
+  .about-hero { padding-bottom: 180px; }
+}
+.about-hero-copy {
+  position: relative;
+  max-width: 640px;
+  padding: var(--space-8) var(--space-5) var(--space-6);
+}
+.about-hero-copy h1 {
+  margin-top: var(--space-4);
+  font-size: clamp(2.5rem, 4.5vw, 3.75rem);
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  font-weight: 600;
+}
+.about-hero-copy > p { margin-top: var(--space-3); max-width: var(--measure); color: var(--muted); }
+.about-hero-copy .about-hero-fact { color: var(--ink); font-weight: 600; }
+.about-hero-copy .page-actions { margin-top: var(--space-6); }
+/* Proof strip: the three real numbers of the work, set like proof
+   figures under their own red rule, on a paper slip pinned over the
+   proof so the lines never cross the figures. */
+.about-proof-strip {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-8) 0 0;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border-top: 2px solid var(--accent);
+  background: var(--paper);
+}
+.about-proof-strip dd { order: -1; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.about-proof-strip dt { margin-top: var(--space-2); color: var(--muted); font-size: var(--type-small); }
+.about-proof-strip > div { display: flex; flex-direction: column; }
+@media (max-width: 519px) { .about-proof-strip { gap: var(--space-2); } }
+@media (max-width: 639px) {
+  /* Three figures share a phone screen, so the figures step down and
+     the labels run smaller; nothing wraps mid-figure. */
+  .about-proof-strip dd { font-size: 1.375rem; }
+  .about-proof-strip dt { font-size: .75rem; }
+}
+.proof-controls {
+  position: relative;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+  padding: var(--space-4) var(--space-5);
+}
+.proof-controls-title { color: var(--muted); font-size: var(--type-small); font-weight: 600; margin-bottom: var(--space-3); }
+.proof-controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.proof-controls-row + .proof-controls-row { margin-top: var(--space-3); }
+.proof-seed-label { display: inline-flex; align-items: center; gap: var(--space-2); font-size: .875rem; font-weight: 600; }
+.proof-seed-input { width: 136px; }
+.proof-slider-label { display: inline-flex; align-items: center; gap: var(--space-2); font-size: .875rem; font-weight: 600; }
+.proof-slider-label input[type="range"] { width: 140px; accent-color: var(--accent); }
+.proof-ring-group { display: inline-flex; gap: var(--space-2); }
+.proof-ring-group .button[aria-pressed="true"] { background: var(--inset); border-color: var(--accent); color: var(--accent); }
+@media (min-width: 640px) {
+  .about-hero-copy { padding: var(--space-10) var(--space-8) var(--space-8); }
+  .about-proof-strip { padding-inline: var(--space-8); }
+  .proof-controls { padding-inline: var(--space-8); }
+}
+@media (min-width: 960px) {
+  .about-hero { min-height: 640px; }
+  .about-hero-copy { padding: var(--space-12) var(--space-10) var(--space-8); }
+  .about-proof-strip { padding-inline: var(--space-10); }
+}
+
+/* Wax seal scroll story. */
+.seal-story { margin-top: var(--space-16); }
+.seal-story-head { margin-bottom: var(--space-6); }
+.seal-story-head h2 { font-size: var(--type-section); font-weight: 600; line-height: 1.1; }
+.seal-story-head p { margin-top: var(--space-2); color: var(--muted); }
+.seal-progress { color: var(--accent); font-weight: 600; }
+/* The route draws itself: one thin track under the stage, filled red
+   as far as the scroll has travelled through the four steps. */
+.seal-route { height: 2px; margin-top: var(--space-6); background: var(--rule); }
+.seal-route span { display: block; height: 100%; background: var(--accent); transition: width 200ms var(--ease-out); }
+.seal-stage { display: grid; gap: var(--space-6); align-items: start; }
+.seal-canvas-wrap {
+  position: sticky;
+  top: 76px;
+  order: -1;
+  height: 320px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sheet);
+  background: var(--paper);
+  overflow: hidden;
+}
+.seal-canvas { display: block; width: 100%; height: 100%; }
+.seal-poster { display: grid; place-items: center; width: 100%; height: 100%; }
+.seal-poster span {
+  display: block;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--on-accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+.seal-chapters { display: grid; gap: var(--space-6); }
+.seal-chapter { padding-top: var(--space-4); border-top: 1px solid var(--rule); }
+.seal-step { color: var(--accent); font-size: var(--type-small); font-weight: 600; }
+.seal-chapter h3 { margin-top: var(--space-2); font-size: var(--type-feature); font-weight: 600; line-height: 1.1; }
+.seal-chapter p { margin-top: var(--space-2); color: var(--muted); }
+.seal-story[data-mode="pinned"] .seal-chapter { display: none; }
+.seal-story[data-mode="pinned"] .seal-chapter[data-active="true"] { display: block; animation: thread-in 200ms var(--ease-out) both; }
+@media (min-width: 960px) {
+  .seal-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-10); }
+  .seal-canvas-wrap { position: relative; top: auto; order: 2; height: 560px; }
+  .seal-chapters { align-content: center; min-height: 560px; }
+}
+
+/* Calm checks and close. No motion here; the seal does not turn. */
+.about-checks { margin-top: var(--space-16); }
+.about-checks h2 { font-size: var(--type-section); font-weight: 600; line-height: 1.1; }
+.about-checks > p { margin-top: var(--space-2); color: var(--muted); }
+.about-checks-list { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
+.about-checks-list li { padding-top: var(--space-4); border-top: 1px solid var(--rule); }
+.about-checks-list h3 { font-size: 1rem; font-weight: 600; }
+.about-checks-list p { margin-top: var(--space-1); color: var(--muted); font-size: .875rem; }
+.check-number { display: block; margin-bottom: var(--space-2); color: var(--accent); font-size: var(--type-small); font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (min-width: 740px) { .about-checks-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.about-close {
+  margin-top: var(--space-16);
+  padding: clamp(var(--space-5), 3vw, var(--space-10));
+  background: var(--inverse-paper);
+  color: var(--inverse);
+  border-radius: var(--radius-sheet);
+}
+.about-close h2 { font-size: var(--type-feature); font-weight: 600; line-height: 1.1; }
+.about-close p { max-width: var(--measure); margin-top: var(--space-2); }
+.about-close .button { border-color: var(--inverse); margin-top: var(--space-4); }
+.about-close .button:focus-visible { outline-color: var(--inverse); }
+.about-note { margin-top: var(--space-4); color: var(--muted); font-size: .875rem; }

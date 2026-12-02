@@ -143,7 +143,7 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
 
   return (
     <>
-      <PageHeader title="Chat" subtitle="Give me a company name. I will find the people to write to and draft the letters." />
+      <PageHeader kicker="Conversation" title="Chat" subtitle="Give me a company name. I will find the people to write to and draft the letters." />
       {apiStatus === 'offline' && (
         <div className="mb-6"><Alert tone="error"><WifiOff size={16} /><span>
           <strong>Not connected.</strong>{' '}
@@ -174,7 +174,7 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
               </div>
             ))}
           </div>
-          <form className="border-t border-rule p-4 sm:p-5" onSubmit={submit} noValidate>
+          <form className="composer-desk border-t border-rule p-4 sm:p-5" onSubmit={submit} noValidate>
             <label htmlFor="chat-message" className="control-label">Message</label>
             <div className="flex items-start gap-2">
               <textarea id="chat-message" className="input min-h-11 resize-y" rows={2} value={input} placeholder="Look up iion and draft letters"
@@ -190,6 +190,7 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
             </div>
             {error && <p className="field-error" id="chat-error" role="alert">{error}</p>}
             {busy && <p className="mt-2 text-sm text-muted" role="status">Working on it…</p>}
+            {!busy && !error && <p className="composer-hint">Enter sends. Shift and Enter adds a line.</p>}
           </form>
         </section>
 
@@ -206,9 +207,10 @@ export default function Chat({ onToast }: { onToast: (message: string, tone?: To
           {!busy && !runFinished && (
             <section className="panel">
               <CardHeader title="Look up a company" />
-              {suggestions.map((company) => (
+              {suggestions.map((company, index) => (
                 <button type="button" key={company} className="board-button border-t border-rule" onClick={() => ask(`Look up ${company} and draft letters`)}>
-                  <span>Look up {company}</span>
+                  <span className="lookup-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="lookup-label">Look up {company}</span>
                 </button>
               ))}
             </section>

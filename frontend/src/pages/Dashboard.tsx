@@ -33,7 +33,7 @@ export default function Dashboard({ health }: { health: Health | null }) {
 
   return (
     <>
-      <PageHeader title="Overview" subtitle="Review drafts, see what was sent and read the replies."
+      <PageHeader kicker="Workspace" title="Overview" subtitle="Review drafts, see what was sent and read the replies."
         actions={(loading || draftCount > 0 || incomplete) && <ActionLink to="/chat" variant={loading || incomplete ? "brand" : "ghost"}><Plus size={16} /> Look up a company</ActionLink>} />
       {loading ? <LoadingState label="Loading your outreach records…" /> : incomplete ? <RecordsUnavailable>Some outreach records are unavailable.</RecordsUnavailable> : (
         <>
@@ -44,11 +44,17 @@ export default function Dashboard({ health }: { health: Health | null }) {
           <div className="overview-ledger">
             <div className="overview-primary">
               <section className="overview-action">
-                <h2>{draftCount ? `${draftCount} ${draftCount === 1 ? 'draft' : 'drafts'} to review` : companies.length ? 'Look up a company' : 'Look up your first company'}</h2>
-                <p>{draftCount ? 'Check the recipients and messages before approving.' : 'Give me a company name and I will look it up.'}</p>
-                <ActionLink to={draftCount ? '/drafts' : '/chat'} variant="brand" className="mt-4">
-                  {draftCount ? 'Review drafts' : 'Look up a company'}
-                </ActionLink>
+                <div>
+                  <h2>{draftCount ? `${draftCount} ${draftCount === 1 ? 'draft' : 'drafts'} to review` : companies.length ? 'Look up a company' : 'Look up your first company'}</h2>
+                  <p>{draftCount ? 'Check the recipients and messages before approving.' : 'Give me a company name and I will look it up.'}</p>
+                  <ActionLink to={draftCount ? '/drafts' : '/chat'} variant="brand" className="mt-4">
+                    {draftCount ? 'Review drafts' : 'Look up a company'}
+                  </ActionLink>
+                </div>
+                <dl className="overview-action-figure tabular" aria-label="Drafts waiting for review">
+                  <dt>{draftCount === 1 ? 'draft waiting' : 'drafts waiting'}</dt>
+                  <dd>{formatCount(draftCount)}</dd>
+                </dl>
               </section>
               <dl className="summary-strip tabular" aria-label="Outreach totals">
                 {[
@@ -56,7 +62,7 @@ export default function Dashboard({ health }: { health: Health | null }) {
                   ['Emails checked', `${formatCount(verified)} / ${formatCount(people.length)}`],
                   ['Letters sent', sent],
                   ['Replies', replies.length],
-                ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{typeof value === 'number' ? formatCount(value) : value}</dd></div>)}
+                ].map(([label, value], index) => <div key={label}><dt><span className="summary-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{label}</dt><dd>{typeof value === 'number' ? formatCount(value) : value}</dd></div>)}
               </dl>
               <section className="panel activity-sheet">
                 <CardHeader title="Letters and replies" subtitle="Last seven days" />
@@ -72,7 +78,7 @@ export default function Dashboard({ health }: { health: Health | null }) {
           </div>
 
           <div className="split overview-records">
-            <section className="panel reply-sheet">
+            <section className="panel record-sheet reply-sheet">
               <CardHeader title="Latest replies" action={<Link to="/replies" className="text-link">See replies</Link>} />
               {!replies.length && <p className="p-5 text-sm text-muted">No replies yet.</p>}
               {replies.slice(0, 3).map((reply) => (
@@ -85,7 +91,7 @@ export default function Dashboard({ health }: { health: Health | null }) {
                 </article>
               ))}
             </section>
-            <section className="panel">
+            <section className="panel record-sheet">
               <CardHeader title="What the replies said" subtitle={replies.length ? `${interested} interested, ${bounces} ${bounces === 1 ? 'bounce' : 'bounces'}` : undefined} />
               <ReplyBreakdown replies={replies} />
             </section>

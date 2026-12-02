@@ -127,12 +127,13 @@ export function RecordsUnavailable({ children }: { children: ReactNode }) {
   return <Alert tone="error"><span>{children}</span><ReloadRecords label="Reload records" /></Alert>
 }
 
-export function PageHeader({ title, subtitle, actions }: {
-  title: string; subtitle?: string; actions?: ReactNode
+export function PageHeader({ title, subtitle, actions, kicker }: {
+  title: string; subtitle?: string; actions?: ReactNode; kicker?: string
 }) {
   return (
     <header className="page-heading">
       <div>
+        {kicker && <p className="page-kicker">{kicker}</p>}
         <h1>{title}</h1>
         {subtitle && <p className="page-description">{subtitle}</p>}
       </div>
