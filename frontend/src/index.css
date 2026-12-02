@@ -323,11 +323,11 @@ kbd { padding: 2px var(--space-1); border: 1px solid var(--rule); border-radius:
 .ledger-row p { overflow-wrap: anywhere; }
 
 .summary-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: var(--space-6); gap: 1px; background: var(--rule); border-block: 1px solid var(--rule); }
-.summary-strip > div { padding: var(--space-4); background: var(--canvas); }
+.summary-strip > div { padding: var(--space-5); background: var(--paper); }
 .summary-strip dd { color: var(--ink); }
-.summary-strip dt { color: var(--muted); font-size: .8125rem; font-weight: 500; }
-.summary-strip dd { font-size: clamp(1.625rem, 4vw, 2.625rem); font-weight: 600; line-height: 1.15; letter-spacing: -.01em; }
-@media (min-width: 680px) { .summary-strip { grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr)); } .summary-strip > div { padding: var(--space-4) var(--space-5); } }
+.summary-strip dt { color: var(--muted); font-size: .8125rem; font-weight: 500; margin-bottom: var(--space-2); }
+.summary-strip dd { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 600; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+@media (min-width: 680px) { .summary-strip { grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr)); } .summary-strip > div { padding: var(--space-6); } }
 
 .overview-ledger { display: grid; gap: var(--space-6); align-items: start; margin-block: 0 var(--space-6); }
 .overview-primary { display: grid; gap: var(--space-6); min-width: 0; }
