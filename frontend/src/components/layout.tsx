@@ -30,10 +30,10 @@ export const NAV = [
   { to: '/about', label: 'About', icon: Info },
 ]
 
-export function PostmarkMark() {
+export function TideMark() {
   return (
-    <span className="postmark-mark" aria-hidden="true">
-      <i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i />
+    <span className="tide-mark" aria-hidden="true">
+      <i />
     </span>
   )
 }
@@ -51,7 +51,7 @@ function Navigation({ onClose }: { onClose?: () => void }) {
     <>
       <div className="sidebar-masthead">
         <Link className="identity" to="/" onClick={onClose}>
-          <PostmarkMark /><span>Outreach</span>
+          <TideMark /><span>Outreach</span>
         </Link>
         {onClose && <button className="sidebar-close" type="button" onClick={onClose} aria-label="Close menu"><X size={16} /></button>}
       </div>

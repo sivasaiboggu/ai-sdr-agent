@@ -1,6 +1,6 @@
 import { Inbox } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ActionLink, CardHeader, DemoDataNotice, EmptyState, LoadingState, PageHeader, RecordsUnavailable, Stamp } from '../components/ui'
+import { ActionLink, CardHeader, DemoDataNotice, EmptyState, LoadingState, PageHeader, RecordsUnavailable, TideTag } from '../components/ui'
 import { ReplyBreakdown } from '../components/charts'
 import { sameCompany, useLiveData } from '../lib/data'
 import { replyRecords, replyTypes, type ReplyType } from '../lib/replies'
@@ -50,7 +50,7 @@ export default function Replies() {
                           <p className="text-sm font-semibold">{reply.from}</p>
                           <p className="text-xs text-muted">{reply.company}{reply.receivedAt && <> <time dateTime={reply.receivedAt}>{timeAgo(reply.receivedAt)}</time></>}</p>
                         </div>
-                        <Stamp tone={category.tone}>{category.label}</Stamp>
+                        <TideTag tone={category.tone}>{category.label}</TideTag>
                       </div>
                       <h3 className="mt-3 break-words text-lg font-semibold">{reply.subject}</h3>
                       {reply.snippet && <p className="mt-2 max-w-prose text-sm text-muted">{reply.snippet}</p>}

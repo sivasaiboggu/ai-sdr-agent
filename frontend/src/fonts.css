@@ -1,7 +1,7 @@
 /* Hallmark · theme: custom · shape: app screen · posture: restrained · nav: workspace · footer: none */
 @font-face {
-  font-family: 'Manrope Variable';
-  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2-variations');
+  font-family: 'Bricolage Grotesque Variable';
+  src: url('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations');
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;

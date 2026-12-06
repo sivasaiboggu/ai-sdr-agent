@@ -20,12 +20,12 @@ export type ToastTone = 'success' | 'error' | 'info'
 
 const toastIcons = { success: CheckCircle2, error: AlertTriangle, info: Info }
 
-// Toast motion (framer-motion-variants): one shared ease curve, enter 200ms,
-// exit 140ms, exits faster than entrances. Reduced motion gets opacity only.
+// Toast motion (framer-motion-variants): one shared ease curve, enter 260ms,
+// exit 160ms, exits faster than entrances. Reduced motion gets opacity only.
 const toastVariants: Variants = {
   hidden: { opacity: 0, y: 8 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] } },
-  exit: { opacity: 0, y: 8, transition: { duration: 0.14, ease: [0.22, 1, 0.36, 1] } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.26, ease: [0.25, 0.9, 0.3, 1] } },
+  exit: { opacity: 0, y: 8, transition: { duration: 0.16, ease: [0.25, 0.9, 0.3, 1] } },
 }
 const toastVariantsReduced: Variants = {
   hidden: { opacity: 0 },

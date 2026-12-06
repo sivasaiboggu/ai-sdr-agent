@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import ProofCanvas, { CHOSEN_SEED, type RingColor } from '../components/ProofCanvas'
-import SealScene from '../components/SealScene'
+import TideCanvas, { CHOSEN_SEED, type RingColor } from '../components/TideCanvas'
+import BuoyScene from '../components/BuoyScene'
 import { ActionLink } from '../components/ui'
 
-// About Outreach. The landing surface of the project: a letterpress
-// hero with a generative proof sheet behind it, a scroll-driven wax
-// seal that turns with the four steps of a letter set, and a calm
+// About Outreach. The landing surface of the project: a harbour
+// hero with a generative tide chart behind it, a scroll-driven buoy
+// that turns with the four steps of a letter set, and a calm
 // list of what is checked before any letter goes out. App screens stay
 // quiet; this page carries the full stack.
 //
@@ -53,7 +53,7 @@ export default function About() {
   const [seed, setSeed] = useState(seedFromUrl)
   const [speed, setSpeed] = useState(35)
   const [lines, setLines] = useState(900)
-  const [ring, setRing] = useState<RingColor>('red')
+  const [ring, setRing] = useState<RingColor>('teal')
   const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 639px)').matches)
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 639px)')
@@ -69,9 +69,9 @@ export default function About() {
   return (
     <>
       <section className="about-hero" aria-label="About Outreach">
-        <ProofCanvas seed={seed} speed={speed / 100} lines={lines} ring={ring} />
+        <TideCanvas seed={seed} speed={speed / 100} lines={lines} ring={ring} />
         <div className="about-hero-copy">
-          <p className="stamp" aria-hidden="true">About Outreach</p>
+          <p className="tide-tag" aria-hidden="true">About Outreach</p>
           <h1>Every letter starts with homework.</h1>
           <p>
             Outreach reads the company, finds the people to write to, and drafts a letter from what it found.
@@ -85,21 +85,21 @@ export default function About() {
             <a className="button button--ghost" href="#how">How it works</a>
           </div>
         </div>
-        <dl className="about-proof-strip tabular" aria-label="How letters go out">
+        <dl className="about-tide-strip tabular" aria-label="How letters go out">
           <div><dt>Between letters</dt><dd>5 min</dd></div>
           <div><dt>Words in a letter</dt><dd>60 to 300</dd></div>
           <div><dt>Until the follow-up</dt><dd>4 to 5 days</dd></div>
         </dl>
-        <div className="proof-controls" aria-label="Proof sheet controls">
-          <p className="proof-controls-title">Proof sheet</p>
-          <div className="proof-controls-row">
+        <div className="tide-controls" aria-label="Tide chart controls">
+          <p className="tide-controls-title">Tide chart</p>
+          <div className="tide-controls-row">
             <button type="button" className="button button--ghost" onClick={() => setSeed((s) => Math.max(1, s - 1))}>
               Previous seed
             </button>
-            <label className="proof-seed-label">
+            <label className="tide-seed-label">
               Seed
               <input
-                className="input proof-seed-input"
+                className="input tide-seed-input"
                 type="number"
                 min={1}
                 value={seed}
@@ -116,8 +116,8 @@ export default function About() {
               Random seed
             </button>
           </div>
-          <div className="proof-controls-row">
-            <label className="proof-slider-label">
+          <div className="tide-controls-row">
+            <label className="tide-slider-label">
               Lines
               <input
                 type="range"
@@ -129,7 +129,7 @@ export default function About() {
               />
               <span className="tabular">{linesDrawn}</span>
             </label>
-            <label className="proof-slider-label">
+            <label className="tide-slider-label">
               Speed
               <input
                 type="range"
@@ -141,14 +141,14 @@ export default function About() {
               />
               <span className="tabular">{speed}</span>
             </label>
-            <span className="proof-ring-group" role="group" aria-label="Postmark ring color">
+            <span className="tide-ring-group" role="group" aria-label="Buoy ring color">
               <button
                 type="button"
                 className="button button--ghost"
-                aria-pressed={ring === 'red'}
-                onClick={() => setRing('red')}
+                aria-pressed={ring === 'teal'}
+                onClick={() => setRing('teal')}
               >
-                Red ring
+                Teal ring
               </button>
               <button
                 type="button"
@@ -164,7 +164,7 @@ export default function About() {
       </section>
 
       <div id="how">
-        <SealScene />
+        <BuoyScene />
       </div>
 
       <section className="about-checks" aria-label="Checked before a letter goes out">
